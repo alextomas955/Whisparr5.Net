@@ -1,0 +1,64 @@
+# Builds both target frameworks and runs both test suites, with the live suite required to
+# reach a real Whisparr container rather than allowed to skip itself.
+name: build-and-test
+
+on:
+  # push is narrowed to main on purpose. Left open, a commit on a branch with an open pull
+  # request fires both push and pull_request and charges two runs for one commit.
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# The repository default is read. Declaring it here stops a later change to that default
+# from widening what this workflow can do.
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Both lines are required. Building net8.0 needs only reference assemblies, but running
+      # a net8.0 test host needs the .NET 8 runtime, and roll-forward does not cross a major.
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build
+        run: dotnet build Whisparr5.Net.slnx -c Release --nologo
+
+      # The two suites are separate steps so a red mark names which one failed.
+      - name: Unit tests
+        run: dotnet test test/Whisparr5.Net.UnitTests -c Release --no-build --nologo
+
+      # WHISPARR5NET_REQUIRE_DOCKER turns an unreachable daemon from a green skip into a
+      # failure. It is quoted so YAML makes it a string, which is what the fixture compares
+      # ordinal, and it sits on this step so a later edit cannot move a test out from under it.
+      - name: Integration tests against a seeded Whisparr container
+        env:
+          WHISPARR5NET_REQUIRE_DOCKER: "1"
+        run: dotnet test test/Whisparr5.Net.IntegrationTests -c Release --no-build --nologo
+        timeout-minutes: 15
+
+      # Packing on every push, rather than only on the release path, is what makes a regression
+      # in the shipped documentation files or the repository url visible before a tag exists.
+      - name: Pack
+        run: dotnet pack src/Whisparr5.Net/Whisparr5.Net.csproj -c Release --no-build -o artifacts --nologo
+
+      # python3 is the name on the runner. The same script is python on the owner's machine,
+      # where python3 does not resolve.
+      #
+      # The version is read out of Directory.Build.props rather than written here. A literal
+      # copy of it silently outlives the next version bump: the path stops resolving and the
+      # step fails on a missing file, which reads like a broken pack rather than a stale
+      # workflow. release.yml derives the same value the same way.
+      - name: Assert the package ships its documentation and a resolvable repository url
+        run: |
+          VERSION="$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)"
+          python3 scripts/assert_package.py "artifacts/Whisparr5.Net.$VERSION.nupkg"
+

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Whisparr5.Net/Whisparr5.Net.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Whisparr5.Net.UnitTests/Whisparr5.Net.UnitTests.csproj" />
+    <Project Path="test/Whisparr5.Net.IntegrationTests/Whisparr5.Net.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
