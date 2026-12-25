@@ -45,8 +45,9 @@ namespace Whisparr5.Net.Model
         /// <param name="latest">latest</param>
         /// <param name="changes">changes</param>
         /// <param name="hash">hash</param>
+        /// <param name="repository">repository</param>
         [JsonConstructor]
-        public UpdateResource(Option<int?> id = default, Option<string?> varVersion = default, Option<string?> branch = default, Option<DateTime?> releaseDate = default, Option<string?> fileName = default, Option<string?> url = default, Option<bool?> installed = default, Option<DateTime?> installedOn = default, Option<bool?> installable = default, Option<bool?> latest = default, Option<UpdateChanges?> changes = default, Option<string?> hash = default)
+        public UpdateResource(Option<int?> id = default, Option<string?> varVersion = default, Option<string?> branch = default, Option<DateTime?> releaseDate = default, Option<string?> fileName = default, Option<string?> url = default, Option<bool?> installed = default, Option<DateTime?> installedOn = default, Option<bool?> installable = default, Option<bool?> latest = default, Option<UpdateChanges?> changes = default, Option<string?> hash = default, Option<string?> repository = default)
         {
             IdOption = id;
             VarVersionOption = varVersion;
@@ -60,6 +61,7 @@ namespace Whisparr5.Net.Model
             LatestOption = latest;
             ChangesOption = changes;
             HashOption = hash;
+            RepositoryOption = repository;
             OnCreated();
         }
 
@@ -222,6 +224,19 @@ namespace Whisparr5.Net.Model
         public string? Hash { get { return this.HashOption.Value; } set { this.HashOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Repository
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> RepositoryOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Repository
+        /// </summary>
+        [JsonPropertyName("repository")]
+        public string? Repository { get { return this.RepositoryOption.Value; } set { this.RepositoryOption = new(value); } }
+
+        /// <summary>
         /// Returns the string presentation of the object
         /// </summary>
         /// <returns>String presentation of the object</returns>
@@ -241,6 +256,7 @@ namespace Whisparr5.Net.Model
             sb.Append("  Latest: ").Append(Latest).Append("\n");
             sb.Append("  Changes: ").Append(Changes).Append("\n");
             sb.Append("  Hash: ").Append(Hash).Append("\n");
+            sb.Append("  Repository: ").Append(Repository).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -310,6 +326,7 @@ namespace Whisparr5.Net.Model
             Option<bool?> latest = default;
             Option<UpdateChanges?> changes = default;
             Option<string?> hash = default;
+            Option<string?> repository = default;
 
             while (utf8JsonReader.Read())
             {
@@ -362,6 +379,9 @@ namespace Whisparr5.Net.Model
                         case "hash":
                             hash = new Option<string?>(utf8JsonReader.GetString());
                             break;
+                        case "repository":
+                            repository = new Option<string?>(utf8JsonReader.GetString());
+                            break;
                         default:
                             break;
                     }
@@ -386,7 +406,7 @@ namespace Whisparr5.Net.Model
             if (changes.IsSet && changes.Value == null)
                 throw new ArgumentNullException(nameof(changes), "Property is not nullable for class UpdateResource.");
 
-            return new UpdateResource(id, varVersion, branch, releaseDate, fileName, url, installed, installedOn, installable, latest, changes, hash);
+            return new UpdateResource(id, varVersion, branch, releaseDate, fileName, url, installed, installedOn, installable, latest, changes, hash, repository);
         }
 
         /// <summary>
@@ -471,6 +491,12 @@ namespace Whisparr5.Net.Model
                     writer.WriteString("hash", updateResource.Hash);
                 else
                     writer.WriteNull("hash");
+
+            if (updateResource.RepositoryOption.IsSet)
+                if (updateResource.RepositoryOption.Value != null)
+                    writer.WriteString("repository", updateResource.Repository);
+                else
+                    writer.WriteNull("repository");
         }
     }
 }

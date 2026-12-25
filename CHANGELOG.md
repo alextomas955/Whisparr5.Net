@@ -3,9 +3,31 @@
 Every release of Whisparr5.Net is recorded here, newest first. The stability policy the version
 numbers refer to is at the bottom of this file and does not move.
 
+## 0.2.0
+
+Not yet released. Regenerated against Whisparr 5.0.0.470 (`v5.0.0-develop.470`).
+
+Breaking:
+
+- `HostConfigResource.WhisparrValidateRuntimeLimit` is removed. Whisparr replaced it with three
+  limits, one per media type: `WhisparrValidateRuntimeMovieLimit`,
+  `WhisparrValidateRuntimeSceneLimit` and `WhisparrValidateRuntimeJavLimit`.
+
+Added:
+
+- `ITaskApi.PutSystemTaskByIdAsync`, for `PUT /api/v5/system/task/{id}`.
+- `TaskResource`: `DefaultInterval`, `IsConfigDrivenInterval`, `TimeZone`, `WindowStart` and
+  `WindowEnd`.
+- `MediaManagementConfigResource.AllowMultiFileMovies`.
+- `UpdateResource.Repository`.
+- `ImportListType.Tpdb`. Version 0.1.0 throws `NotImplementedException` when it reads an import
+  list of this type from a 5.0.0.470 instance.
+
+No operation was renamed.
+
 ## 0.1.0
 
-Not yet released. The first version, generated against Whisparr 5.0.0.320
+Released 2026-12-06. The first version, generated against Whisparr 5.0.0.320
 (`v5.0.0-develop.320`).
 
 - Covers every operation in Whisparr's `/api/v5` OpenAPI document, with method names taken from the

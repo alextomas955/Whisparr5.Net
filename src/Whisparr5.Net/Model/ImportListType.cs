@@ -53,7 +53,12 @@ namespace Whisparr5.Net.Model
         /// <summary>
         /// Enum Advanced for value: advanced
         /// </summary>
-        Advanced = 5
+        Advanced = 5,
+
+        /// <summary>
+        /// Enum Tpdb for value: tpdb
+        /// </summary>
+        Tpdb = 6
     }
 
     /// <summary>
@@ -83,6 +88,9 @@ namespace Whisparr5.Net.Model
             if (value.Equals("advanced"))
                 return ImportListType.Advanced;
 
+            if (value.Equals("tpdb"))
+                return ImportListType.Tpdb;
+
             throw new NotImplementedException($"Could not convert value to type ImportListType: '{value}'");
         }
 
@@ -107,6 +115,9 @@ namespace Whisparr5.Net.Model
 
             if (value.Equals("advanced"))
                 return ImportListType.Advanced;
+
+            if (value.Equals("tpdb"))
+                return ImportListType.Tpdb;
 
             return null;
         }
@@ -133,6 +144,9 @@ namespace Whisparr5.Net.Model
 
             if (value == ImportListType.Advanced)
                 return "advanced";
+
+            if (value == ImportListType.Tpdb)
+                return "tpdb";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }

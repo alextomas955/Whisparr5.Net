@@ -34,6 +34,7 @@ namespace Whisparr5.Net.Model
         /// Initializes a new instance of the <see cref="MediaManagementConfigResource" /> class.
         /// </summary>
         /// <param name="id">id</param>
+        /// <param name="allowMultiFileMovies">allowMultiFileMovies</param>
         /// <param name="autoUnmonitorPreviouslyDownloadedMovies">autoUnmonitorPreviouslyDownloadedMovies</param>
         /// <param name="recycleBin">recycleBin</param>
         /// <param name="recycleBinCleanupDays">recycleBinCleanupDays</param>
@@ -64,9 +65,10 @@ namespace Whisparr5.Net.Model
         /// <param name="defaultDownloadStudioCovers">defaultDownloadStudioCovers</param>
         /// <param name="defaultDownloadPerformerCovers">defaultDownloadPerformerCovers</param>
         [JsonConstructor]
-        public MediaManagementConfigResource(Option<int?> id = default, Option<bool?> autoUnmonitorPreviouslyDownloadedMovies = default, Option<string?> recycleBin = default, Option<int?> recycleBinCleanupDays = default, Option<ProperDownloadTypes?> downloadPropersAndRepacks = default, Option<bool?> createEmptyMovieFolders = default, Option<bool?> deleteEmptyFolders = default, Option<FileDateType?> fileDate = default, Option<RescanAfterRefreshType?> rescanAfterRefresh = default, Option<bool?> autoRenameFolders = default, Option<bool?> pathsDefaultStatic = default, Option<bool?> setPermissionsLinux = default, Option<string?> chmodFolder = default, Option<string?> chownGroup = default, Option<bool?> skipFreeSpaceCheckWhenGrabbing = default, Option<bool?> skipFreeSpaceCheckWhenImporting = default, Option<int?> minimumFreeSpaceWhenImporting = default, Option<bool?> copyUsingHardlinks = default, Option<bool?> useScriptImport = default, Option<string?> scriptImportPath = default, Option<bool?> importExtraFiles = default, Option<string?> extraFileExtensions = default, Option<bool?> enableMediaInfo = default, Option<bool?> enablePerceptualHashing = default, Option<int?> whisparrFolderLimit = default, Option<bool?> defaultDownloadMovieCovers = default, Option<bool?> defaultDownloadSceneCovers = default, Option<bool?> defaultDownloadJavCovers = default, Option<bool?> defaultDownloadStudioCovers = default, Option<bool?> defaultDownloadPerformerCovers = default)
+        public MediaManagementConfigResource(Option<int?> id = default, Option<bool?> allowMultiFileMovies = default, Option<bool?> autoUnmonitorPreviouslyDownloadedMovies = default, Option<string?> recycleBin = default, Option<int?> recycleBinCleanupDays = default, Option<ProperDownloadTypes?> downloadPropersAndRepacks = default, Option<bool?> createEmptyMovieFolders = default, Option<bool?> deleteEmptyFolders = default, Option<FileDateType?> fileDate = default, Option<RescanAfterRefreshType?> rescanAfterRefresh = default, Option<bool?> autoRenameFolders = default, Option<bool?> pathsDefaultStatic = default, Option<bool?> setPermissionsLinux = default, Option<string?> chmodFolder = default, Option<string?> chownGroup = default, Option<bool?> skipFreeSpaceCheckWhenGrabbing = default, Option<bool?> skipFreeSpaceCheckWhenImporting = default, Option<int?> minimumFreeSpaceWhenImporting = default, Option<bool?> copyUsingHardlinks = default, Option<bool?> useScriptImport = default, Option<string?> scriptImportPath = default, Option<bool?> importExtraFiles = default, Option<string?> extraFileExtensions = default, Option<bool?> enableMediaInfo = default, Option<bool?> enablePerceptualHashing = default, Option<int?> whisparrFolderLimit = default, Option<bool?> defaultDownloadMovieCovers = default, Option<bool?> defaultDownloadSceneCovers = default, Option<bool?> defaultDownloadJavCovers = default, Option<bool?> defaultDownloadStudioCovers = default, Option<bool?> defaultDownloadPerformerCovers = default)
         {
             IdOption = id;
+            AllowMultiFileMoviesOption = allowMultiFileMovies;
             AutoUnmonitorPreviouslyDownloadedMoviesOption = autoUnmonitorPreviouslyDownloadedMovies;
             RecycleBinOption = recycleBin;
             RecycleBinCleanupDaysOption = recycleBinCleanupDays;
@@ -152,6 +154,19 @@ namespace Whisparr5.Net.Model
         /// </summary>
         [JsonPropertyName("id")]
         public int? Id { get { return this.IdOption.Value; } set { this.IdOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of AllowMultiFileMovies
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> AllowMultiFileMoviesOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets AllowMultiFileMovies
+        /// </summary>
+        [JsonPropertyName("allowMultiFileMovies")]
+        public bool? AllowMultiFileMovies { get { return this.AllowMultiFileMoviesOption.Value; } set { this.AllowMultiFileMoviesOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of AutoUnmonitorPreviouslyDownloadedMovies
@@ -500,6 +515,7 @@ namespace Whisparr5.Net.Model
             StringBuilder sb = new StringBuilder();
             sb.Append("class MediaManagementConfigResource {\n");
             sb.Append("  Id: ").Append(Id).Append("\n");
+            sb.Append("  AllowMultiFileMovies: ").Append(AllowMultiFileMovies).Append("\n");
             sb.Append("  AutoUnmonitorPreviouslyDownloadedMovies: ").Append(AutoUnmonitorPreviouslyDownloadedMovies).Append("\n");
             sb.Append("  RecycleBin: ").Append(RecycleBin).Append("\n");
             sb.Append("  RecycleBinCleanupDays: ").Append(RecycleBinCleanupDays).Append("\n");
@@ -577,6 +593,7 @@ namespace Whisparr5.Net.Model
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
             Option<int?> id = default;
+            Option<bool?> allowMultiFileMovies = default;
             Option<bool?> autoUnmonitorPreviouslyDownloadedMovies = default;
             Option<string?> recycleBin = default;
             Option<int?> recycleBinCleanupDays = default;
@@ -624,6 +641,9 @@ namespace Whisparr5.Net.Model
                     {
                         case "id":
                             id = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "allowMultiFileMovies":
+                            allowMultiFileMovies = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         case "autoUnmonitorPreviouslyDownloadedMovies":
                             autoUnmonitorPreviouslyDownloadedMovies = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
@@ -721,6 +741,9 @@ namespace Whisparr5.Net.Model
             if (id.IsSet && id.Value == null)
                 throw new ArgumentNullException(nameof(id), "Property is not nullable for class MediaManagementConfigResource.");
 
+            if (allowMultiFileMovies.IsSet && allowMultiFileMovies.Value == null)
+                throw new ArgumentNullException(nameof(allowMultiFileMovies), "Property is not nullable for class MediaManagementConfigResource.");
+
             if (autoUnmonitorPreviouslyDownloadedMovies.IsSet && autoUnmonitorPreviouslyDownloadedMovies.Value == null)
                 throw new ArgumentNullException(nameof(autoUnmonitorPreviouslyDownloadedMovies), "Property is not nullable for class MediaManagementConfigResource.");
 
@@ -793,7 +816,7 @@ namespace Whisparr5.Net.Model
             if (defaultDownloadPerformerCovers.IsSet && defaultDownloadPerformerCovers.Value == null)
                 throw new ArgumentNullException(nameof(defaultDownloadPerformerCovers), "Property is not nullable for class MediaManagementConfigResource.");
 
-            return new MediaManagementConfigResource(id, autoUnmonitorPreviouslyDownloadedMovies, recycleBin, recycleBinCleanupDays, downloadPropersAndRepacks, createEmptyMovieFolders, deleteEmptyFolders, fileDate, rescanAfterRefresh, autoRenameFolders, pathsDefaultStatic, setPermissionsLinux, chmodFolder, chownGroup, skipFreeSpaceCheckWhenGrabbing, skipFreeSpaceCheckWhenImporting, minimumFreeSpaceWhenImporting, copyUsingHardlinks, useScriptImport, scriptImportPath, importExtraFiles, extraFileExtensions, enableMediaInfo, enablePerceptualHashing, whisparrFolderLimit, defaultDownloadMovieCovers, defaultDownloadSceneCovers, defaultDownloadJavCovers, defaultDownloadStudioCovers, defaultDownloadPerformerCovers);
+            return new MediaManagementConfigResource(id, allowMultiFileMovies, autoUnmonitorPreviouslyDownloadedMovies, recycleBin, recycleBinCleanupDays, downloadPropersAndRepacks, createEmptyMovieFolders, deleteEmptyFolders, fileDate, rescanAfterRefresh, autoRenameFolders, pathsDefaultStatic, setPermissionsLinux, chmodFolder, chownGroup, skipFreeSpaceCheckWhenGrabbing, skipFreeSpaceCheckWhenImporting, minimumFreeSpaceWhenImporting, copyUsingHardlinks, useScriptImport, scriptImportPath, importExtraFiles, extraFileExtensions, enableMediaInfo, enablePerceptualHashing, whisparrFolderLimit, defaultDownloadMovieCovers, defaultDownloadSceneCovers, defaultDownloadJavCovers, defaultDownloadStudioCovers, defaultDownloadPerformerCovers);
         }
 
         /// <summary>
@@ -822,6 +845,9 @@ namespace Whisparr5.Net.Model
         {
             if (mediaManagementConfigResource.IdOption.IsSet)
                 writer.WriteNumber("id", mediaManagementConfigResource.IdOption.Value!.Value);
+
+            if (mediaManagementConfigResource.AllowMultiFileMoviesOption.IsSet)
+                writer.WriteBoolean("allowMultiFileMovies", mediaManagementConfigResource.AllowMultiFileMoviesOption.Value!.Value);
 
             if (mediaManagementConfigResource.AutoUnmonitorPreviouslyDownloadedMoviesOption.IsSet)
                 writer.WriteBoolean("autoUnmonitorPreviouslyDownloadedMovies", mediaManagementConfigResource.AutoUnmonitorPreviouslyDownloadedMoviesOption.Value!.Value);

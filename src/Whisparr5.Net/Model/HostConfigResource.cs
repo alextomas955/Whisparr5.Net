@@ -94,9 +94,11 @@ namespace Whisparr5.Net.Model
         /// <param name="whisparrMonitorNewItems">whisparrMonitorNewItems</param>
         /// <param name="whisparrMovieMetadataSource">whisparrMovieMetadataSource</param>
         /// <param name="whisparrValidateRuntime">whisparrValidateRuntime</param>
-        /// <param name="whisparrValidateRuntimeLimit">whisparrValidateRuntimeLimit</param>
+        /// <param name="whisparrValidateRuntimeMovieLimit">whisparrValidateRuntimeMovieLimit</param>
+        /// <param name="whisparrValidateRuntimeSceneLimit">whisparrValidateRuntimeSceneLimit</param>
+        /// <param name="whisparrValidateRuntimeJavLimit">whisparrValidateRuntimeJavLimit</param>
         [JsonConstructor]
-        public HostConfigResource(Option<int?> id = default, Option<string?> bindAddress = default, Option<int?> port = default, Option<int?> sslPort = default, Option<bool?> enableSsl = default, Option<bool?> launchBrowser = default, Option<AuthenticationType?> authenticationMethod = default, Option<AuthenticationRequiredType?> authenticationRequired = default, Option<string?> allowedHosts = default, Option<bool?> analyticsEnabled = default, Option<string?> username = default, Option<string?> password = default, Option<string?> passwordConfirmation = default, Option<string?> oidcAuthority = default, Option<string?> oidcClientId = default, Option<string?> oidcClientSecret = default, Option<string?> oidcUserIdentifier = default, Option<string?> oidcScopes = default, Option<string?> logLevel = default, Option<int?> logSizeLimit = default, Option<string?> consoleLogLevel = default, Option<string?> branch = default, Option<string?> apiKey = default, Option<string?> sslCertPath = default, Option<string?> sslCertPassword = default, Option<string?> urlBase = default, Option<string?> trustedNetworks = default, Option<string?> instanceName = default, Option<string?> applicationUrl = default, Option<bool?> updateAutomatically = default, Option<UpdateMechanism?> updateMechanism = default, Option<string?> updateScriptPath = default, Option<bool?> proxyEnabled = default, Option<ProxyType?> proxyType = default, Option<string?> proxyHostname = default, Option<int?> proxyPort = default, Option<string?> proxyUsername = default, Option<string?> proxyPassword = default, Option<string?> proxyBypassFilter = default, Option<bool?> proxyBypassLocalAddresses = default, Option<CertificateValidationType?> certificateValidation = default, Option<string?> backupFolder = default, Option<int?> backupInterval = default, Option<int?> backupRetention = default, Option<bool?> trustCgnatIpAddresses = default, Option<string?> whisparrAlwaysExcludeCollectionsTag = default, Option<string?> whisparrAlwaysExcludePerformersTag = default, Option<string?> whisparrAlwaysExcludePerformersAfterTag = default, Option<string?> whisparrAlwaysExcludeStudiosTag = default, Option<string?> whisparrAlwaysExcludeStudiosAfterTag = default, Option<string?> whisparrAlwaysExcludeTagsTag = default, Option<bool?> whisparrAutoMatchOnDate = default, Option<bool?> whisparrCacheExclusionAPI = default, Option<bool?> whisparrCacheMovieAPI = default, Option<bool?> whisparrCachePerformerAPI = default, Option<bool?> whisparrCacheStudioAPI = default, Option<bool?> whisparrCorruptFileDetection = default, Option<int?> whisparrFuzzyTitleMatchingThreshold = default, Option<bool?> whisparrMonitorNewItems = default, Option<MovieMetadataType?> whisparrMovieMetadataSource = default, Option<bool?> whisparrValidateRuntime = default, Option<int?> whisparrValidateRuntimeLimit = default)
+        public HostConfigResource(Option<int?> id = default, Option<string?> bindAddress = default, Option<int?> port = default, Option<int?> sslPort = default, Option<bool?> enableSsl = default, Option<bool?> launchBrowser = default, Option<AuthenticationType?> authenticationMethod = default, Option<AuthenticationRequiredType?> authenticationRequired = default, Option<string?> allowedHosts = default, Option<bool?> analyticsEnabled = default, Option<string?> username = default, Option<string?> password = default, Option<string?> passwordConfirmation = default, Option<string?> oidcAuthority = default, Option<string?> oidcClientId = default, Option<string?> oidcClientSecret = default, Option<string?> oidcUserIdentifier = default, Option<string?> oidcScopes = default, Option<string?> logLevel = default, Option<int?> logSizeLimit = default, Option<string?> consoleLogLevel = default, Option<string?> branch = default, Option<string?> apiKey = default, Option<string?> sslCertPath = default, Option<string?> sslCertPassword = default, Option<string?> urlBase = default, Option<string?> trustedNetworks = default, Option<string?> instanceName = default, Option<string?> applicationUrl = default, Option<bool?> updateAutomatically = default, Option<UpdateMechanism?> updateMechanism = default, Option<string?> updateScriptPath = default, Option<bool?> proxyEnabled = default, Option<ProxyType?> proxyType = default, Option<string?> proxyHostname = default, Option<int?> proxyPort = default, Option<string?> proxyUsername = default, Option<string?> proxyPassword = default, Option<string?> proxyBypassFilter = default, Option<bool?> proxyBypassLocalAddresses = default, Option<CertificateValidationType?> certificateValidation = default, Option<string?> backupFolder = default, Option<int?> backupInterval = default, Option<int?> backupRetention = default, Option<bool?> trustCgnatIpAddresses = default, Option<string?> whisparrAlwaysExcludeCollectionsTag = default, Option<string?> whisparrAlwaysExcludePerformersTag = default, Option<string?> whisparrAlwaysExcludePerformersAfterTag = default, Option<string?> whisparrAlwaysExcludeStudiosTag = default, Option<string?> whisparrAlwaysExcludeStudiosAfterTag = default, Option<string?> whisparrAlwaysExcludeTagsTag = default, Option<bool?> whisparrAutoMatchOnDate = default, Option<bool?> whisparrCacheExclusionAPI = default, Option<bool?> whisparrCacheMovieAPI = default, Option<bool?> whisparrCachePerformerAPI = default, Option<bool?> whisparrCacheStudioAPI = default, Option<bool?> whisparrCorruptFileDetection = default, Option<int?> whisparrFuzzyTitleMatchingThreshold = default, Option<bool?> whisparrMonitorNewItems = default, Option<MovieMetadataType?> whisparrMovieMetadataSource = default, Option<bool?> whisparrValidateRuntime = default, Option<int?> whisparrValidateRuntimeMovieLimit = default, Option<int?> whisparrValidateRuntimeSceneLimit = default, Option<int?> whisparrValidateRuntimeJavLimit = default)
         {
             IdOption = id;
             BindAddressOption = bindAddress;
@@ -159,7 +161,9 @@ namespace Whisparr5.Net.Model
             WhisparrMonitorNewItemsOption = whisparrMonitorNewItems;
             WhisparrMovieMetadataSourceOption = whisparrMovieMetadataSource;
             WhisparrValidateRuntimeOption = whisparrValidateRuntime;
-            WhisparrValidateRuntimeLimitOption = whisparrValidateRuntimeLimit;
+            WhisparrValidateRuntimeMovieLimitOption = whisparrValidateRuntimeMovieLimit;
+            WhisparrValidateRuntimeSceneLimitOption = whisparrValidateRuntimeSceneLimit;
+            WhisparrValidateRuntimeJavLimitOption = whisparrValidateRuntimeJavLimit;
             OnCreated();
         }
 
@@ -959,17 +963,43 @@ namespace Whisparr5.Net.Model
         public bool? WhisparrValidateRuntime { get { return this.WhisparrValidateRuntimeOption.Value; } set { this.WhisparrValidateRuntimeOption = new(value); } }
 
         /// <summary>
-        /// Used to track the state of WhisparrValidateRuntimeLimit
+        /// Used to track the state of WhisparrValidateRuntimeMovieLimit
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<int?> WhisparrValidateRuntimeLimitOption { get; private set; }
+        public Option<int?> WhisparrValidateRuntimeMovieLimitOption { get; private set; }
 
         /// <summary>
-        /// Gets or Sets WhisparrValidateRuntimeLimit
+        /// Gets or Sets WhisparrValidateRuntimeMovieLimit
         /// </summary>
-        [JsonPropertyName("whisparrValidateRuntimeLimit")]
-        public int? WhisparrValidateRuntimeLimit { get { return this.WhisparrValidateRuntimeLimitOption.Value; } set { this.WhisparrValidateRuntimeLimitOption = new(value); } }
+        [JsonPropertyName("whisparrValidateRuntimeMovieLimit")]
+        public int? WhisparrValidateRuntimeMovieLimit { get { return this.WhisparrValidateRuntimeMovieLimitOption.Value; } set { this.WhisparrValidateRuntimeMovieLimitOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of WhisparrValidateRuntimeSceneLimit
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> WhisparrValidateRuntimeSceneLimitOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets WhisparrValidateRuntimeSceneLimit
+        /// </summary>
+        [JsonPropertyName("whisparrValidateRuntimeSceneLimit")]
+        public int? WhisparrValidateRuntimeSceneLimit { get { return this.WhisparrValidateRuntimeSceneLimitOption.Value; } set { this.WhisparrValidateRuntimeSceneLimitOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of WhisparrValidateRuntimeJavLimit
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> WhisparrValidateRuntimeJavLimitOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets WhisparrValidateRuntimeJavLimit
+        /// </summary>
+        [JsonPropertyName("whisparrValidateRuntimeJavLimit")]
+        public int? WhisparrValidateRuntimeJavLimit { get { return this.WhisparrValidateRuntimeJavLimitOption.Value; } set { this.WhisparrValidateRuntimeJavLimitOption = new(value); } }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -1040,7 +1070,9 @@ namespace Whisparr5.Net.Model
             sb.Append("  WhisparrMonitorNewItems: ").Append(WhisparrMonitorNewItems).Append("\n");
             sb.Append("  WhisparrMovieMetadataSource: ").Append(WhisparrMovieMetadataSource).Append("\n");
             sb.Append("  WhisparrValidateRuntime: ").Append(WhisparrValidateRuntime).Append("\n");
-            sb.Append("  WhisparrValidateRuntimeLimit: ").Append(WhisparrValidateRuntimeLimit).Append("\n");
+            sb.Append("  WhisparrValidateRuntimeMovieLimit: ").Append(WhisparrValidateRuntimeMovieLimit).Append("\n");
+            sb.Append("  WhisparrValidateRuntimeSceneLimit: ").Append(WhisparrValidateRuntimeSceneLimit).Append("\n");
+            sb.Append("  WhisparrValidateRuntimeJavLimit: ").Append(WhisparrValidateRuntimeJavLimit).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -1149,7 +1181,9 @@ namespace Whisparr5.Net.Model
             Option<bool?> whisparrMonitorNewItems = default;
             Option<MovieMetadataType?> whisparrMovieMetadataSource = default;
             Option<bool?> whisparrValidateRuntime = default;
-            Option<int?> whisparrValidateRuntimeLimit = default;
+            Option<int?> whisparrValidateRuntimeMovieLimit = default;
+            Option<int?> whisparrValidateRuntimeSceneLimit = default;
+            Option<int?> whisparrValidateRuntimeJavLimit = default;
 
             while (utf8JsonReader.Read())
             {
@@ -1349,8 +1383,14 @@ namespace Whisparr5.Net.Model
                         case "whisparrValidateRuntime":
                             whisparrValidateRuntime = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
-                        case "whisparrValidateRuntimeLimit":
-                            whisparrValidateRuntimeLimit = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                        case "whisparrValidateRuntimeMovieLimit":
+                            whisparrValidateRuntimeMovieLimit = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "whisparrValidateRuntimeSceneLimit":
+                            whisparrValidateRuntimeSceneLimit = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "whisparrValidateRuntimeJavLimit":
+                            whisparrValidateRuntimeJavLimit = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
                         default:
                             break;
@@ -1445,10 +1485,16 @@ namespace Whisparr5.Net.Model
             if (whisparrValidateRuntime.IsSet && whisparrValidateRuntime.Value == null)
                 throw new ArgumentNullException(nameof(whisparrValidateRuntime), "Property is not nullable for class HostConfigResource.");
 
-            if (whisparrValidateRuntimeLimit.IsSet && whisparrValidateRuntimeLimit.Value == null)
-                throw new ArgumentNullException(nameof(whisparrValidateRuntimeLimit), "Property is not nullable for class HostConfigResource.");
+            if (whisparrValidateRuntimeMovieLimit.IsSet && whisparrValidateRuntimeMovieLimit.Value == null)
+                throw new ArgumentNullException(nameof(whisparrValidateRuntimeMovieLimit), "Property is not nullable for class HostConfigResource.");
 
-            return new HostConfigResource(id, bindAddress, port, sslPort, enableSsl, launchBrowser, authenticationMethod, authenticationRequired, allowedHosts, analyticsEnabled, username, password, passwordConfirmation, oidcAuthority, oidcClientId, oidcClientSecret, oidcUserIdentifier, oidcScopes, logLevel, logSizeLimit, consoleLogLevel, branch, apiKey, sslCertPath, sslCertPassword, urlBase, trustedNetworks, instanceName, applicationUrl, updateAutomatically, updateMechanism, updateScriptPath, proxyEnabled, proxyType, proxyHostname, proxyPort, proxyUsername, proxyPassword, proxyBypassFilter, proxyBypassLocalAddresses, certificateValidation, backupFolder, backupInterval, backupRetention, trustCgnatIpAddresses, whisparrAlwaysExcludeCollectionsTag, whisparrAlwaysExcludePerformersTag, whisparrAlwaysExcludePerformersAfterTag, whisparrAlwaysExcludeStudiosTag, whisparrAlwaysExcludeStudiosAfterTag, whisparrAlwaysExcludeTagsTag, whisparrAutoMatchOnDate, whisparrCacheExclusionAPI, whisparrCacheMovieAPI, whisparrCachePerformerAPI, whisparrCacheStudioAPI, whisparrCorruptFileDetection, whisparrFuzzyTitleMatchingThreshold, whisparrMonitorNewItems, whisparrMovieMetadataSource, whisparrValidateRuntime, whisparrValidateRuntimeLimit);
+            if (whisparrValidateRuntimeSceneLimit.IsSet && whisparrValidateRuntimeSceneLimit.Value == null)
+                throw new ArgumentNullException(nameof(whisparrValidateRuntimeSceneLimit), "Property is not nullable for class HostConfigResource.");
+
+            if (whisparrValidateRuntimeJavLimit.IsSet && whisparrValidateRuntimeJavLimit.Value == null)
+                throw new ArgumentNullException(nameof(whisparrValidateRuntimeJavLimit), "Property is not nullable for class HostConfigResource.");
+
+            return new HostConfigResource(id, bindAddress, port, sslPort, enableSsl, launchBrowser, authenticationMethod, authenticationRequired, allowedHosts, analyticsEnabled, username, password, passwordConfirmation, oidcAuthority, oidcClientId, oidcClientSecret, oidcUserIdentifier, oidcScopes, logLevel, logSizeLimit, consoleLogLevel, branch, apiKey, sslCertPath, sslCertPassword, urlBase, trustedNetworks, instanceName, applicationUrl, updateAutomatically, updateMechanism, updateScriptPath, proxyEnabled, proxyType, proxyHostname, proxyPort, proxyUsername, proxyPassword, proxyBypassFilter, proxyBypassLocalAddresses, certificateValidation, backupFolder, backupInterval, backupRetention, trustCgnatIpAddresses, whisparrAlwaysExcludeCollectionsTag, whisparrAlwaysExcludePerformersTag, whisparrAlwaysExcludePerformersAfterTag, whisparrAlwaysExcludeStudiosTag, whisparrAlwaysExcludeStudiosAfterTag, whisparrAlwaysExcludeTagsTag, whisparrAutoMatchOnDate, whisparrCacheExclusionAPI, whisparrCacheMovieAPI, whisparrCachePerformerAPI, whisparrCacheStudioAPI, whisparrCorruptFileDetection, whisparrFuzzyTitleMatchingThreshold, whisparrMonitorNewItems, whisparrMovieMetadataSource, whisparrValidateRuntime, whisparrValidateRuntimeMovieLimit, whisparrValidateRuntimeSceneLimit, whisparrValidateRuntimeJavLimit);
         }
 
         /// <summary>
@@ -1766,8 +1812,14 @@ namespace Whisparr5.Net.Model
             if (hostConfigResource.WhisparrValidateRuntimeOption.IsSet)
                 writer.WriteBoolean("whisparrValidateRuntime", hostConfigResource.WhisparrValidateRuntimeOption.Value!.Value);
 
-            if (hostConfigResource.WhisparrValidateRuntimeLimitOption.IsSet)
-                writer.WriteNumber("whisparrValidateRuntimeLimit", hostConfigResource.WhisparrValidateRuntimeLimitOption.Value!.Value);
+            if (hostConfigResource.WhisparrValidateRuntimeMovieLimitOption.IsSet)
+                writer.WriteNumber("whisparrValidateRuntimeMovieLimit", hostConfigResource.WhisparrValidateRuntimeMovieLimitOption.Value!.Value);
+
+            if (hostConfigResource.WhisparrValidateRuntimeSceneLimitOption.IsSet)
+                writer.WriteNumber("whisparrValidateRuntimeSceneLimit", hostConfigResource.WhisparrValidateRuntimeSceneLimitOption.Value!.Value);
+
+            if (hostConfigResource.WhisparrValidateRuntimeJavLimitOption.IsSet)
+                writer.WriteNumber("whisparrValidateRuntimeJavLimit", hostConfigResource.WhisparrValidateRuntimeJavLimitOption.Value!.Value);
         }
     }
 }
