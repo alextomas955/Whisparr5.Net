@@ -24,8 +24,8 @@ Two things make the wrong source look right, and neither is evidence.
   string is hardcoded in `src/NzbDrone.Host/Startup.cs` upstream and is not a pointer to follow.
 
 `spec/PROVENANCE.json` is what settles which commit a question is about. It records the version,
-the branch and the build time of the image the spec was captured from. The 5.0.0.320 build
-recorded there is tag `v5.0.0-develop.320`, commit `b5a7f55` in `Whisparr/whisparr-next`.
+the branch and the build time of the image the spec was captured from. The 5.0.0.470 build
+recorded there is tag `v5.0.0-develop.470`, commit `1d3fe69` in `Whisparr/whisparr-next`.
 
 ## How Whisparr 5 produces its spec
 

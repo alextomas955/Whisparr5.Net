@@ -11137,6 +11137,54 @@
       }
     },
     "/api/v5/system/task/{id}": {
+      "put": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "putSystemTaskById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskResource"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResource"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResource"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResource"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "Task"
@@ -13551,7 +13599,15 @@
           "whisparrValidateRuntime": {
             "type": "boolean"
           },
-          "whisparrValidateRuntimeLimit": {
+          "whisparrValidateRuntimeMovieLimit": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "whisparrValidateRuntimeSceneLimit": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "whisparrValidateRuntimeJavLimit": {
             "type": "integer",
             "format": "int32"
           }
@@ -14040,7 +14096,8 @@
           "stashDB",
           "tmdb",
           "other",
-          "advanced"
+          "advanced",
+          "tpdb"
         ],
         "type": "string"
       },
@@ -14714,6 +14771,9 @@
           "id": {
             "type": "integer",
             "format": "int32"
+          },
+          "allowMultiFileMovies": {
+            "type": "boolean"
           },
           "autoUnmonitorPreviouslyDownloadedMovies": {
             "type": "boolean"
@@ -18303,6 +18363,26 @@
             "type": "integer",
             "format": "int32"
           },
+          "defaultInterval": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isConfigDrivenInterval": {
+            "type": "boolean"
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true
+          },
+          "windowStart": {
+            "type": "string",
+            "description": "Optional run window (server local time, \"HH:mm\"). Both or neither. Null means any time.",
+            "nullable": true
+          },
+          "windowEnd": {
+            "type": "string",
+            "nullable": true
+          },
           "lastExecution": {
             "type": "string",
             "format": "date-time"
@@ -18750,6 +18830,10 @@
             "$ref": "#/components/schemas/UpdateChanges"
           },
           "hash": {
+            "type": "string",
+            "nullable": true
+          },
+          "repository": {
             "type": "string",
             "nullable": true
           }

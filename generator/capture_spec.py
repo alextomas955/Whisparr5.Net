@@ -21,10 +21,10 @@ from datetime import datetime, timezone
 
 from _common import die, resolve_repo_path, sha256_file, write_json_lf
 
-# The pinned Whisparr 5.0.0.320 (develop) digest, which the moving v5-develop tag resolved to on
-# 2026-11-30. Resolved to a digest here so a retag cannot change what this library is generated
+# The pinned Whisparr 5.0.0.470 (develop) digest, which the moving v5-develop tag resolved to on
+# 2026-12-25. Resolved to a digest here so a retag cannot change what this library is generated
 # from.
-DEFAULT_IMAGE_DIGEST = "sha256:6b9a600793c40fcf946b9e39063567edd45636592ef01025919def1a78ea68be"
+DEFAULT_IMAGE_DIGEST = "sha256:fb487c40b0381595ff06dfcf8e2f4b2234a7dda24f27c59cb799b0998c465003"
 IMAGE_REPOSITORY = "ghcr.io/whisparr/whisparr"
 CONTAINER_NAME = "whisparr5-capture"
 # Not a credential: a constant handed to a container destroyed at the end of the run and published

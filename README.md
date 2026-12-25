@@ -4,7 +4,7 @@ A C# client for Whisparr 5, generated from Whisparr's own OpenAPI specification.
 operation in the `/api/v5` specification, ships XML documentation for every one of them, and
 targets `net8.0` and `net10.0`.
 
-Generated against **Whisparr 5.0.0.320**, a `v5-develop` build. Whisparr 5 has no release channel
+Generated against **Whisparr 5.0.0.470**, a `v5-develop` build. Whisparr 5 has no release channel
 yet, so its API can still change between develop builds. Method names are the operation
 identifiers Whisparr assigns, so an instance serving a different document may name an operation
 differently. The exact build the specification was captured from is recorded in

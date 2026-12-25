@@ -37,17 +37,27 @@ namespace Whisparr5.Net.Model
         /// <param name="name">name</param>
         /// <param name="taskName">taskName</param>
         /// <param name="interval">interval</param>
+        /// <param name="defaultInterval">defaultInterval</param>
+        /// <param name="isConfigDrivenInterval">isConfigDrivenInterval</param>
+        /// <param name="varTimeZone">varTimeZone</param>
+        /// <param name="windowStart">Optional run window (server local time, \&quot;HH:mm\&quot;). Both or neither. Null means any time.</param>
+        /// <param name="windowEnd">windowEnd</param>
         /// <param name="lastExecution">lastExecution</param>
         /// <param name="lastStartTime">lastStartTime</param>
         /// <param name="nextExecution">nextExecution</param>
         /// <param name="lastDuration">lastDuration</param>
         [JsonConstructor]
-        public TaskResource(Option<int?> id = default, Option<string?> name = default, Option<string?> taskName = default, Option<int?> interval = default, Option<DateTime?> lastExecution = default, Option<DateTime?> lastStartTime = default, Option<DateTime?> nextExecution = default, Option<string?> lastDuration = default)
+        public TaskResource(Option<int?> id = default, Option<string?> name = default, Option<string?> taskName = default, Option<int?> interval = default, Option<int?> defaultInterval = default, Option<bool?> isConfigDrivenInterval = default, Option<string?> varTimeZone = default, Option<string?> windowStart = default, Option<string?> windowEnd = default, Option<DateTime?> lastExecution = default, Option<DateTime?> lastStartTime = default, Option<DateTime?> nextExecution = default, Option<string?> lastDuration = default)
         {
             IdOption = id;
             NameOption = name;
             TaskNameOption = taskName;
             IntervalOption = interval;
+            DefaultIntervalOption = defaultInterval;
+            IsConfigDrivenIntervalOption = isConfigDrivenInterval;
+            VarTimeZoneOption = varTimeZone;
+            WindowStartOption = windowStart;
+            WindowEndOption = windowEnd;
             LastExecutionOption = lastExecution;
             LastStartTimeOption = lastStartTime;
             NextExecutionOption = nextExecution;
@@ -108,6 +118,72 @@ namespace Whisparr5.Net.Model
         /// </summary>
         [JsonPropertyName("interval")]
         public int? Interval { get { return this.IntervalOption.Value; } set { this.IntervalOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of DefaultInterval
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<int?> DefaultIntervalOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets DefaultInterval
+        /// </summary>
+        [JsonPropertyName("defaultInterval")]
+        public int? DefaultInterval { get { return this.DefaultIntervalOption.Value; } set { this.DefaultIntervalOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of IsConfigDrivenInterval
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<bool?> IsConfigDrivenIntervalOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets IsConfigDrivenInterval
+        /// </summary>
+        [JsonPropertyName("isConfigDrivenInterval")]
+        public bool? IsConfigDrivenInterval { get { return this.IsConfigDrivenIntervalOption.Value; } set { this.IsConfigDrivenIntervalOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of VarTimeZone
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> VarTimeZoneOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets VarTimeZone
+        /// </summary>
+        [JsonPropertyName("timeZone")]
+        public string? VarTimeZone { get { return this.VarTimeZoneOption.Value; } set { this.VarTimeZoneOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of WindowStart
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> WindowStartOption { get; private set; }
+
+        /// <summary>
+        /// Optional run window (server local time, \&quot;HH:mm\&quot;). Both or neither. Null means any time.
+        /// </summary>
+        /// <value>Optional run window (server local time, \&quot;HH:mm\&quot;). Both or neither. Null means any time.</value>
+        [JsonPropertyName("windowStart")]
+        public string? WindowStart { get { return this.WindowStartOption.Value; } set { this.WindowStartOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of WindowEnd
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<string?> WindowEndOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets WindowEnd
+        /// </summary>
+        [JsonPropertyName("windowEnd")]
+        public string? WindowEnd { get { return this.WindowEndOption.Value; } set { this.WindowEndOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of LastExecution
@@ -173,6 +249,11 @@ namespace Whisparr5.Net.Model
             sb.Append("  Name: ").Append(Name).Append("\n");
             sb.Append("  TaskName: ").Append(TaskName).Append("\n");
             sb.Append("  Interval: ").Append(Interval).Append("\n");
+            sb.Append("  DefaultInterval: ").Append(DefaultInterval).Append("\n");
+            sb.Append("  IsConfigDrivenInterval: ").Append(IsConfigDrivenInterval).Append("\n");
+            sb.Append("  VarTimeZone: ").Append(VarTimeZone).Append("\n");
+            sb.Append("  WindowStart: ").Append(WindowStart).Append("\n");
+            sb.Append("  WindowEnd: ").Append(WindowEnd).Append("\n");
             sb.Append("  LastExecution: ").Append(LastExecution).Append("\n");
             sb.Append("  LastStartTime: ").Append(LastStartTime).Append("\n");
             sb.Append("  NextExecution: ").Append(NextExecution).Append("\n");
@@ -243,6 +324,11 @@ namespace Whisparr5.Net.Model
             Option<string?> name = default;
             Option<string?> taskName = default;
             Option<int?> interval = default;
+            Option<int?> defaultInterval = default;
+            Option<bool?> isConfigDrivenInterval = default;
+            Option<string?> varTimeZone = default;
+            Option<string?> windowStart = default;
+            Option<string?> windowEnd = default;
             Option<DateTime?> lastExecution = default;
             Option<DateTime?> lastStartTime = default;
             Option<DateTime?> nextExecution = default;
@@ -275,6 +361,21 @@ namespace Whisparr5.Net.Model
                         case "interval":
                             interval = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
+                        case "defaultInterval":
+                            defaultInterval = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
+                            break;
+                        case "isConfigDrivenInterval":
+                            isConfigDrivenInterval = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
+                            break;
+                        case "timeZone":
+                            varTimeZone = new Option<string?>(utf8JsonReader.GetString());
+                            break;
+                        case "windowStart":
+                            windowStart = new Option<string?>(utf8JsonReader.GetString());
+                            break;
+                        case "windowEnd":
+                            windowEnd = new Option<string?>(utf8JsonReader.GetString());
+                            break;
                         case "lastExecution":
                             lastExecution = new Option<DateTime?>(JsonSerializer.Deserialize<DateTime>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
@@ -299,6 +400,12 @@ namespace Whisparr5.Net.Model
             if (interval.IsSet && interval.Value == null)
                 throw new ArgumentNullException(nameof(interval), "Property is not nullable for class TaskResource.");
 
+            if (defaultInterval.IsSet && defaultInterval.Value == null)
+                throw new ArgumentNullException(nameof(defaultInterval), "Property is not nullable for class TaskResource.");
+
+            if (isConfigDrivenInterval.IsSet && isConfigDrivenInterval.Value == null)
+                throw new ArgumentNullException(nameof(isConfigDrivenInterval), "Property is not nullable for class TaskResource.");
+
             if (lastExecution.IsSet && lastExecution.Value == null)
                 throw new ArgumentNullException(nameof(lastExecution), "Property is not nullable for class TaskResource.");
 
@@ -311,7 +418,7 @@ namespace Whisparr5.Net.Model
             if (lastDuration.IsSet && lastDuration.Value == null)
                 throw new ArgumentNullException(nameof(lastDuration), "Property is not nullable for class TaskResource.");
 
-            return new TaskResource(id, name, taskName, interval, lastExecution, lastStartTime, nextExecution, lastDuration);
+            return new TaskResource(id, name, taskName, interval, defaultInterval, isConfigDrivenInterval, varTimeZone, windowStart, windowEnd, lastExecution, lastStartTime, nextExecution, lastDuration);
         }
 
         /// <summary>
@@ -358,6 +465,30 @@ namespace Whisparr5.Net.Model
 
             if (taskResource.IntervalOption.IsSet)
                 writer.WriteNumber("interval", taskResource.IntervalOption.Value!.Value);
+
+            if (taskResource.DefaultIntervalOption.IsSet)
+                writer.WriteNumber("defaultInterval", taskResource.DefaultIntervalOption.Value!.Value);
+
+            if (taskResource.IsConfigDrivenIntervalOption.IsSet)
+                writer.WriteBoolean("isConfigDrivenInterval", taskResource.IsConfigDrivenIntervalOption.Value!.Value);
+
+            if (taskResource.VarTimeZoneOption.IsSet)
+                if (taskResource.VarTimeZoneOption.Value != null)
+                    writer.WriteString("timeZone", taskResource.VarTimeZone);
+                else
+                    writer.WriteNull("timeZone");
+
+            if (taskResource.WindowStartOption.IsSet)
+                if (taskResource.WindowStartOption.Value != null)
+                    writer.WriteString("windowStart", taskResource.WindowStart);
+                else
+                    writer.WriteNull("windowStart");
+
+            if (taskResource.WindowEndOption.IsSet)
+                if (taskResource.WindowEndOption.Value != null)
+                    writer.WriteString("windowEnd", taskResource.WindowEnd);
+                else
+                    writer.WriteNull("windowEnd");
 
             if (taskResource.LastExecutionOption.IsSet)
                 writer.WriteString("lastExecution", taskResource.LastExecutionOption.Value!.Value.ToString(LastExecutionFormat));
