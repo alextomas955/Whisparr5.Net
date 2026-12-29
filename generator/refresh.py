@@ -2,11 +2,11 @@
 """Move this SDK to a new Whisparr version, or re-verify the pinned one.
 
 Runs the whole pipeline in order, stops at the first failure, and names the step that failed and
-what to do about it. With no arguments it re-verifies the digest capture_spec.py pins: every gate is
+what to do about it. With no arguments it re-verifies the digest spec/PROVENANCE.json records: every gate is
 exercised and nothing changes but the capturedAt wall clock in spec/PROVENANCE.json.
 
---image-digest is forwarded to capture_spec.py only when supplied, so the pin stays there alone
-rather than being copied here where the two could drift apart. Each step runs as its own process, so
+--image-digest is forwarded to capture_spec.py only when supplied, and capture_spec.py otherwise
+reads the recorded digest itself. Each step runs as its own process, so
 a child that fails arrives here as an exit code rather than as a traceback.
 
     python generator/refresh.py --image-digest sha256:0123abcd...
@@ -55,7 +55,7 @@ def package_audit():
 
 def main():
     parser = argparse.ArgumentParser(description="Refresh Whisparr5.Net from a Whisparr image.")
-    # A Whisparr 5 image digest. Omitted, capture_spec.py's own pin is used.
+    # A Whisparr 5 image digest. Omitted, the digest spec/PROVENANCE.json records is used.
     parser.add_argument("--image-digest", default="")
     args = parser.parse_args()
 
@@ -90,7 +90,7 @@ def main():
          "shipped packages are required. The transcript above names the package and its advisory."),
     ]
 
-    source = args.image_digest if capture_args else "capture_spec.py's pinned digest"
+    source = args.image_digest if capture_args else "the digest spec/PROVENANCE.json records"
     print("Refreshing Whisparr5.Net from " + source)
 
     for name, action, remedy in steps:

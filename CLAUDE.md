@@ -24,8 +24,8 @@ Two things make the wrong source look right, and neither is evidence.
   string is hardcoded in `src/NzbDrone.Host/Startup.cs` upstream and is not a pointer to follow.
 
 `spec/PROVENANCE.json` is what settles which commit a question is about. It records the version,
-the branch and the build time of the image the spec was captured from. The 5.0.0.470 build
-recorded there is tag `v5.0.0-develop.470`, commit `1d3fe69` in `Whisparr/whisparr-next`.
+the branch and the build time of the image the spec was captured from. Its `whisparrPackageVersion`
+with a `v` in front is the tag of that build in `Whisparr/whisparr-next`.
 
 ## How Whisparr 5 produces its spec
 
@@ -92,18 +92,23 @@ and both .NET SDKs.
 python generator/refresh.py
 ```
 
-With no arguments it re-verifies the digest `generator/capture_spec.py` pins, and nothing changes
-but the `capturedAt` wall clock in `spec/PROVENANCE.json`. To move to a new Whisparr, resolve
+With no arguments it re-verifies the digest `spec/PROVENANCE.json` records, and nothing changes
+but the `capturedAt` wall clock in that file. To move to a new Whisparr, resolve
 the moving tag to a digest and pass it:
 
 ```
 docker buildx imagetools inspect ghcr.io/whisparr/whisparr:v5-develop --format "{{.Manifest.Digest}}"
 python generator/refresh.py --image-digest sha256:...
+python generator/record_refresh.py
 ```
 
-Then set that digest as `DEFAULT_IMAGE_DIGEST` in `capture_spec.py`, so the pin and the committed
-spec stay in step, and update the Whisparr version README.md names at the top. That version is the
-one fact about the capture written by hand rather than read from `spec/PROVENANCE.json`.
+`record_refresh.py` writes the Whisparr version into README.md, moves the package version when the
+current one is already tagged, and adds the list of specification changes to CHANGELOG.md. Run it
+once, before committing: it compares the working tree with the last commit.
+
+`.github/workflows/refresh.yml` does all of this every day. It captures the build `v5-develop`
+points at and stops if the specification matches the committed one or an open refresh pull request.
+Otherwise it opens a pull request and starts the checks on it. It never merges and never tags.
 
 Generation alone is `python generator/generate.py`. It stages the committed spec and
 `gen-config.yaml` into a temp root, runs the pinned generator image there, gates the output against

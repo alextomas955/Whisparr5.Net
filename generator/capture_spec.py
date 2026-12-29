@@ -13,6 +13,7 @@ public surface of this library with no change in this repository.
 import argparse
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.error
@@ -21,10 +22,6 @@ from datetime import datetime, timezone
 
 from _common import die, resolve_repo_path, sha256_file, write_json_lf
 
-# The pinned Whisparr 5.0.0.470 (develop) digest, which the moving v5-develop tag resolved to on
-# 2026-12-25. Resolved to a digest here so a retag cannot change what this library is generated
-# from.
-DEFAULT_IMAGE_DIGEST = "sha256:fb487c40b0381595ff06dfcf8e2f4b2234a7dda24f27c59cb799b0998c465003"
 IMAGE_REPOSITORY = "ghcr.io/whisparr/whisparr"
 CONTAINER_NAME = "whisparr5-capture"
 # Not a credential: a constant handed to a container destroyed at the end of the run and published
@@ -54,9 +51,15 @@ def http_get(url, headers=None, timeout=10):
         return 0, b""
 
 
+def committed_digest():
+    """The digest the committed spec was captured from, which is the pin."""
+    with open(resolve_repo_path("spec/PROVENANCE.json"), encoding="utf-8") as handle:
+        return json.load(handle)["image"].split("@")[1]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Capture the Whisparr 5 OpenAPI document.")
-    parser.add_argument("--image-digest", default=DEFAULT_IMAGE_DIGEST)
+    parser.add_argument("--image-digest", default=committed_digest())
     parser.add_argument("--out-file", default="spec/openapi.raw.json")
     # The pinned digest answers in under 5s. An image that does not serve /docs/v5 never becomes
     # ready and consumes the whole budget, which is the refusal working rather than a hang.
@@ -128,15 +131,11 @@ def main():
         status = json.loads(status_body.decode("utf-8"))
         branch = status.get("branch")
         version = status.get("version")
-        # An absent or unparseable version is a failed assertion, not a crash.
-        major = None
-        if isinstance(version, str):
-            head = version.split(".")[0]
-            if head.isdigit():
-                major = int(head)
-        # The major version alone. The branch is recorded but not required: v5-develop builds report
-        # "develop", and the branch a v5 release channel will report is not known yet.
-        if major != 5:
+        # The whole string is matched because refresh.yml puts it in a branch name and in step
+        # outputs. An absent version is a failed assertion, not a crash. The branch is recorded but
+        # not required: v5-develop builds report "develop", and the branch a v5 release channel will
+        # report is not known yet.
+        if not re.fullmatch(r"5(\.[0-9]+)+", str(version)):
             die(
                 "ERROR: REFUSED - the instance reports branch '{}' version '{}'. Required: major "
                 "version 5. No spec was written.".format(branch, version)
