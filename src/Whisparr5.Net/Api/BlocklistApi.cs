@@ -95,11 +95,12 @@ namespace Whisparr5.Net.Api
         /// <param name="pageSize"> (optional, default to 10)</param>
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="protocols"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetBlocklistApiResponse"/>&gt;</returns>
-        Task<IGetBlocklistApiResponse> GetBlocklistAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<List<int>> movieIds = default, Option<List<DownloadProtocol>> protocols = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetBlocklistApiResponse> GetBlocklistAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<DownloadProtocol>> protocols = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 
@@ -111,11 +112,12 @@ namespace Whisparr5.Net.Api
         /// <param name="pageSize"> (optional, default to 10)</param>
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="protocols"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetBlocklistApiResponse"/>?&gt;</returns>
-        Task<IGetBlocklistApiResponse?> GetBlocklistOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<List<int>> movieIds = default, Option<List<DownloadProtocol>> protocols = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetBlocklistApiResponse?> GetBlocklistOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<DownloadProtocol>> protocols = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 
@@ -733,22 +735,26 @@ namespace Whisparr5.Net.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetBlocklist(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, Option<List<int>> movieIds, Option<List<DownloadProtocol>> protocols);
+        partial void FormatGetBlocklist(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<DownloadProtocol>> protocols);
 
         /// <summary>
         /// Validates the request parameters
         /// </summary>
         /// <param name="sortKey"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="protocols"></param>
         /// <returns></returns>
-        private void ValidateGetBlocklist(Option<string> sortKey, Option<List<int>> movieIds, Option<List<DownloadProtocol>> protocols)
+        private void ValidateGetBlocklist(Option<string> sortKey, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<DownloadProtocol>> protocols)
         {
             if (sortKey.IsSet && sortKey.Value == null)
                 throw new ArgumentNullException(nameof(sortKey));
 
-            if (movieIds.IsSet && movieIds.Value == null)
-                throw new ArgumentNullException(nameof(movieIds));
+            if (movieTitle.IsSet && movieTitle.Value == null)
+                throw new ArgumentNullException(nameof(movieTitle));
+
+            if (movieTitleOp.IsSet && movieTitleOp.Value == null)
+                throw new ArgumentNullException(nameof(movieTitleOp));
 
             if (protocols.IsSet && protocols.Value == null)
                 throw new ArgumentNullException(nameof(protocols));
@@ -762,12 +768,13 @@ namespace Whisparr5.Net.Api
         /// <param name="pageSize"></param>
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="protocols"></param>
-        private void AfterGetBlocklistDefaultImplementation(IGetBlocklistApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<List<int>> movieIds, Option<List<DownloadProtocol>> protocols)
+        private void AfterGetBlocklistDefaultImplementation(IGetBlocklistApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<DownloadProtocol>> protocols)
         {
             bool suppressDefaultLog = false;
-            AfterGetBlocklist(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, movieIds, protocols);
+            AfterGetBlocklist(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, movieTitle, movieTitleOp, protocols);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -781,9 +788,10 @@ namespace Whisparr5.Net.Api
         /// <param name="pageSize"></param>
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="protocols"></param>
-        partial void AfterGetBlocklist(ref bool suppressDefaultLog, IGetBlocklistApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<List<int>> movieIds, Option<List<DownloadProtocol>> protocols);
+        partial void AfterGetBlocklist(ref bool suppressDefaultLog, IGetBlocklistApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<DownloadProtocol>> protocols);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -795,12 +803,13 @@ namespace Whisparr5.Net.Api
         /// <param name="pageSize"></param>
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="protocols"></param>
-        private void OnErrorGetBlocklistDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<List<int>> movieIds, Option<List<DownloadProtocol>> protocols)
+        private void OnErrorGetBlocklistDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<DownloadProtocol>> protocols)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetBlocklist(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, movieIds, protocols);
+            OnErrorGetBlocklist(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, movieTitle, movieTitleOp, protocols);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -816,9 +825,10 @@ namespace Whisparr5.Net.Api
         /// <param name="pageSize"></param>
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="protocols"></param>
-        partial void OnErrorGetBlocklist(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<List<int>> movieIds, Option<List<DownloadProtocol>> protocols);
+        partial void OnErrorGetBlocklist(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<DownloadProtocol>> protocols);
 
         /// <summary>
         ///  
@@ -827,15 +837,16 @@ namespace Whisparr5.Net.Api
         /// <param name="pageSize"> (optional, default to 10)</param>
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="protocols"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetBlocklistApiResponse"/>&gt;</returns>
-        public async Task<IGetBlocklistApiResponse?> GetBlocklistOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<List<int>> movieIds = default, Option<List<DownloadProtocol>> protocols = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetBlocklistApiResponse?> GetBlocklistOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<DownloadProtocol>> protocols = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetBlocklistAsync(page, pageSize, sortKey, sortDirection, movieIds, protocols, cancellationToken).ConfigureAwait(false);
+                return await GetBlocklistAsync(page, pageSize, sortKey, sortDirection, movieTitle, movieTitleOp, protocols, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -851,19 +862,20 @@ namespace Whisparr5.Net.Api
         /// <param name="pageSize"> (optional, default to 10)</param>
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="protocols"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetBlocklistApiResponse"/>&gt;</returns>
-        public async Task<IGetBlocklistApiResponse> GetBlocklistAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<List<int>> movieIds = default, Option<List<DownloadProtocol>> protocols = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetBlocklistApiResponse> GetBlocklistAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<DownloadProtocol>> protocols = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateGetBlocklist(sortKey, movieIds, protocols);
+                ValidateGetBlocklist(sortKey, movieTitle, movieTitleOp, protocols);
 
-                FormatGetBlocklist(ref page, ref pageSize, ref sortKey, ref sortDirection, movieIds, protocols);
+                FormatGetBlocklist(ref page, ref pageSize, ref sortKey, ref sortDirection, movieTitle, movieTitleOp, protocols);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -888,8 +900,11 @@ namespace Whisparr5.Net.Api
                     if (sortDirection.IsSet)
                         parseQueryStringLocalVar["sortDirection"] = ClientUtils.ParameterToString(sortDirection.Value);
 
-                    if (movieIds.IsSet)
-                        parseQueryStringLocalVar["movieIds"] = ClientUtils.ParameterToString(movieIds.Value);
+                    if (movieTitle.IsSet)
+                        parseQueryStringLocalVar["movieTitle"] = ClientUtils.ParameterToString(movieTitle.Value);
+
+                    if (movieTitleOp.IsSet)
+                        parseQueryStringLocalVar["movieTitleOp"] = ClientUtils.ParameterToString(movieTitleOp.Value);
 
                     if (protocols.IsSet)
                         parseQueryStringLocalVar["protocols"] = ClientUtils.ParameterToString(protocols.Value);
@@ -929,7 +944,7 @@ namespace Whisparr5.Net.Api
                             }
                         }
 
-                        AfterGetBlocklistDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, movieIds, protocols);
+                        AfterGetBlocklistDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, movieTitle, movieTitleOp, protocols);
 
                         Events.ExecuteOnGetBlocklist(apiResponseLocalVar);
 
@@ -943,7 +958,7 @@ namespace Whisparr5.Net.Api
             }
             catch(Exception e)
             {
-                OnErrorGetBlocklistDefaultImplementation(e, "/api/v5/blocklist", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, movieIds, protocols);
+                OnErrorGetBlocklistDefaultImplementation(e, "/api/v5/blocklist", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, movieTitle, movieTitleOp, protocols);
                 Events.ExecuteOnErrorGetBlocklist(e);
                 throw;
             }

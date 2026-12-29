@@ -69,30 +69,28 @@ namespace Whisparr5.Net.Api
         /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345
         /// </summary>
         /// <remarks>
-        /// Look up movies by TMDB ID, TPDB ID, or Stash ID. If no query parameters are provided, returns all movies.
+        /// Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="tmdbId"> (optional)</param>
         /// <param name="tpdbId"> (optional)</param>
         /// <param name="stashId"> (optional)</param>
-        /// <param name="excludeLocalCovers"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMovieApiResponse"/>&gt;</returns>
-        Task<IGetMovieApiResponse> GetMovieAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, Option<bool> excludeLocalCovers = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetMovieApiResponse> GetMovieAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345
         /// </summary>
         /// <remarks>
-        /// Look up movies by TMDB ID, TPDB ID, or Stash ID. If no query parameters are provided, returns all movies.
+        /// Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.
         /// </remarks>
         /// <param name="tmdbId"> (optional)</param>
         /// <param name="tpdbId"> (optional)</param>
         /// <param name="stashId"> (optional)</param>
-        /// <param name="excludeLocalCovers"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMovieApiResponse"/>?&gt;</returns>
-        Task<IGetMovieApiResponse?> GetMovieOrDefaultAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, Option<bool> excludeLocalCovers = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetMovieApiResponse?> GetMovieOrDefaultAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// GET /movie/{id}
@@ -1147,7 +1145,7 @@ namespace Whisparr5.Net.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetMovie(ref Option<int> tmdbId, ref Option<string> tpdbId, ref Option<string> stashId, ref Option<bool> excludeLocalCovers);
+        partial void FormatGetMovie(ref Option<int> tmdbId, ref Option<string> tpdbId, ref Option<string> stashId);
 
         /// <summary>
         /// Validates the request parameters
@@ -1171,11 +1169,10 @@ namespace Whisparr5.Net.Api
         /// <param name="tmdbId"></param>
         /// <param name="tpdbId"></param>
         /// <param name="stashId"></param>
-        /// <param name="excludeLocalCovers"></param>
-        private void AfterGetMovieDefaultImplementation(IGetMovieApiResponse apiResponseLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId, Option<bool> excludeLocalCovers)
+        private void AfterGetMovieDefaultImplementation(IGetMovieApiResponse apiResponseLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId)
         {
             bool suppressDefaultLog = false;
-            AfterGetMovie(ref suppressDefaultLog, apiResponseLocalVar, tmdbId, tpdbId, stashId, excludeLocalCovers);
+            AfterGetMovie(ref suppressDefaultLog, apiResponseLocalVar, tmdbId, tpdbId, stashId);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -1188,8 +1185,7 @@ namespace Whisparr5.Net.Api
         /// <param name="tmdbId"></param>
         /// <param name="tpdbId"></param>
         /// <param name="stashId"></param>
-        /// <param name="excludeLocalCovers"></param>
-        partial void AfterGetMovie(ref bool suppressDefaultLog, IGetMovieApiResponse apiResponseLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId, Option<bool> excludeLocalCovers);
+        partial void AfterGetMovie(ref bool suppressDefaultLog, IGetMovieApiResponse apiResponseLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -1200,11 +1196,10 @@ namespace Whisparr5.Net.Api
         /// <param name="tmdbId"></param>
         /// <param name="tpdbId"></param>
         /// <param name="stashId"></param>
-        /// <param name="excludeLocalCovers"></param>
-        private void OnErrorGetMovieDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId, Option<bool> excludeLocalCovers)
+        private void OnErrorGetMovieDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetMovie(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, tmdbId, tpdbId, stashId, excludeLocalCovers);
+            OnErrorGetMovie(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, tmdbId, tpdbId, stashId);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -1219,23 +1214,21 @@ namespace Whisparr5.Net.Api
         /// <param name="tmdbId"></param>
         /// <param name="tpdbId"></param>
         /// <param name="stashId"></param>
-        /// <param name="excludeLocalCovers"></param>
-        partial void OnErrorGetMovie(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId, Option<bool> excludeLocalCovers);
+        partial void OnErrorGetMovie(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId);
 
         /// <summary>
-        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345 Look up movies by TMDB ID, TPDB ID, or Stash ID. If no query parameters are provided, returns all movies.
+        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345 Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.
         /// </summary>
         /// <param name="tmdbId"> (optional)</param>
         /// <param name="tpdbId"> (optional)</param>
         /// <param name="stashId"> (optional)</param>
-        /// <param name="excludeLocalCovers"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMovieApiResponse"/>&gt;</returns>
-        public async Task<IGetMovieApiResponse?> GetMovieOrDefaultAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, Option<bool> excludeLocalCovers = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetMovieApiResponse?> GetMovieOrDefaultAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetMovieAsync(tmdbId, tpdbId, stashId, excludeLocalCovers, cancellationToken).ConfigureAwait(false);
+                return await GetMovieAsync(tmdbId, tpdbId, stashId, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -1244,16 +1237,15 @@ namespace Whisparr5.Net.Api
         }
 
         /// <summary>
-        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345 Look up movies by TMDB ID, TPDB ID, or Stash ID. If no query parameters are provided, returns all movies.
+        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345 Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="tmdbId"> (optional)</param>
         /// <param name="tpdbId"> (optional)</param>
         /// <param name="stashId"> (optional)</param>
-        /// <param name="excludeLocalCovers"> (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMovieApiResponse"/>&gt;</returns>
-        public async Task<IGetMovieApiResponse> GetMovieAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, Option<bool> excludeLocalCovers = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetMovieApiResponse> GetMovieAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
@@ -1261,7 +1253,7 @@ namespace Whisparr5.Net.Api
             {
                 ValidateGetMovie(tpdbId, stashId);
 
-                FormatGetMovie(ref tmdbId, ref tpdbId, ref stashId, ref excludeLocalCovers);
+                FormatGetMovie(ref tmdbId, ref tpdbId, ref stashId);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -1282,9 +1274,6 @@ namespace Whisparr5.Net.Api
 
                     if (stashId.IsSet)
                         parseQueryStringLocalVar["stashId"] = ClientUtils.ParameterToString(stashId.Value);
-
-                    if (excludeLocalCovers.IsSet)
-                        parseQueryStringLocalVar["excludeLocalCovers"] = ClientUtils.ParameterToString(excludeLocalCovers.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -1323,7 +1312,7 @@ namespace Whisparr5.Net.Api
                             }
                         }
 
-                        AfterGetMovieDefaultImplementation(apiResponseLocalVar, tmdbId, tpdbId, stashId, excludeLocalCovers);
+                        AfterGetMovieDefaultImplementation(apiResponseLocalVar, tmdbId, tpdbId, stashId);
 
                         Events.ExecuteOnGetMovie(apiResponseLocalVar);
 
@@ -1337,7 +1326,7 @@ namespace Whisparr5.Net.Api
             }
             catch(Exception e)
             {
-                OnErrorGetMovieDefaultImplementation(e, "/api/v5/movie", uriBuilderLocalVar.Path, tmdbId, tpdbId, stashId, excludeLocalCovers);
+                OnErrorGetMovieDefaultImplementation(e, "/api/v5/movie", uriBuilderLocalVar.Path, tmdbId, tpdbId, stashId);
                 Events.ExecuteOnErrorGetMovie(e);
                 throw;
             }

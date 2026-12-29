@@ -34,16 +34,31 @@ namespace Whisparr5.Net.Model
         /// Initializes a new instance of the <see cref="ImportRejectionResource" /> class.
         /// </summary>
         /// <param name="reason">reason</param>
+        /// <param name="reasonType">reasonType</param>
         /// <param name="type">type</param>
         [JsonConstructor]
-        public ImportRejectionResource(Option<string?> reason = default, Option<RejectionType?> type = default)
+        public ImportRejectionResource(Option<string?> reason = default, Option<ImportRejectionReason?> reasonType = default, Option<RejectionType?> type = default)
         {
             ReasonOption = reason;
+            ReasonTypeOption = reasonType;
             TypeOption = type;
             OnCreated();
         }
 
         partial void OnCreated();
+
+        /// <summary>
+        /// Used to track the state of ReasonType
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<ImportRejectionReason?> ReasonTypeOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets ReasonType
+        /// </summary>
+        [JsonPropertyName("reasonType")]
+        public ImportRejectionReason? ReasonType { get { return this.ReasonTypeOption.Value; } set { this.ReasonTypeOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of Type
@@ -80,6 +95,7 @@ namespace Whisparr5.Net.Model
             StringBuilder sb = new StringBuilder();
             sb.Append("class ImportRejectionResource {\n");
             sb.Append("  Reason: ").Append(Reason).Append("\n");
+            sb.Append("  ReasonType: ").Append(ReasonType).Append("\n");
             sb.Append("  Type: ").Append(Type).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -129,6 +145,7 @@ namespace Whisparr5.Net.Model
             JsonTokenType startingTokenType = utf8JsonReader.TokenType;
 
             Option<string?> reason = default;
+            Option<ImportRejectionReason?> reasonType = default;
             Option<RejectionType?> type = default;
 
             while (utf8JsonReader.Read())
@@ -149,6 +166,9 @@ namespace Whisparr5.Net.Model
                         case "reason":
                             reason = new Option<string?>(utf8JsonReader.GetString());
                             break;
+                        case "reasonType":
+                            reasonType = new Option<ImportRejectionReason?>(JsonSerializer.Deserialize<ImportRejectionReason?>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
                         case "type":
                             type = new Option<RejectionType?>(JsonSerializer.Deserialize<RejectionType?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
@@ -158,10 +178,13 @@ namespace Whisparr5.Net.Model
                 }
             }
 
+            if (reasonType.IsSet && reasonType.Value == null)
+                throw new ArgumentNullException(nameof(reasonType), "Property is not nullable for class ImportRejectionResource.");
+
             if (type.IsSet && type.Value == null)
                 throw new ArgumentNullException(nameof(type), "Property is not nullable for class ImportRejectionResource.");
 
-            return new ImportRejectionResource(reason, type);
+            return new ImportRejectionResource(reason, reasonType, type);
         }
 
         /// <summary>
@@ -194,6 +217,11 @@ namespace Whisparr5.Net.Model
                 else
                     writer.WriteNull("reason");
 
+            if (importRejectionResource.ReasonTypeOption.IsSet)
+            {
+                var reasonTypeRawValue = ImportRejectionReasonValueConverter.ToJsonValue(importRejectionResource.ReasonType!.Value);
+                writer.WriteString("reasonType", reasonTypeRawValue);
+            }
             if (importRejectionResource.TypeOption.IsSet)
             {
                 var typeRawValue = RejectionTypeValueConverter.ToJsonValue(importRejectionResource.Type!.Value);

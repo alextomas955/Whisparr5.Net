@@ -52,12 +52,13 @@ namespace Whisparr5.Net.Api
         /// <param name="includeMovie"> (optional)</param>
         /// <param name="eventType"> (optional)</param>
         /// <param name="downloadId"> (optional)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="languages"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetHistoryApiResponse"/>&gt;</returns>
-        Task<IGetHistoryApiResponse> GetHistoryAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeMovie = default, Option<List<int>> eventType = default, Option<string> downloadId = default, Option<List<int>> movieIds = default, Option<List<int>> languages = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetHistoryApiResponse> GetHistoryAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeMovie = default, Option<List<int>> eventType = default, Option<string> downloadId = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> languages = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 
@@ -72,12 +73,13 @@ namespace Whisparr5.Net.Api
         /// <param name="includeMovie"> (optional)</param>
         /// <param name="eventType"> (optional)</param>
         /// <param name="downloadId"> (optional)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="languages"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetHistoryApiResponse"/>?&gt;</returns>
-        Task<IGetHistoryApiResponse?> GetHistoryOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeMovie = default, Option<List<int>> eventType = default, Option<string> downloadId = default, Option<List<int>> movieIds = default, Option<List<int>> languages = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetHistoryApiResponse?> GetHistoryOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeMovie = default, Option<List<int>> eventType = default, Option<string> downloadId = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> languages = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 
@@ -332,7 +334,7 @@ namespace Whisparr5.Net.Api
             ApiKeyProvider = apiKeyProvider;
         }
 
-        partial void FormatGetHistory(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, ref Option<bool> includeMovie, Option<List<int>> eventType, ref Option<string> downloadId, Option<List<int>> movieIds, Option<List<int>> languages, Option<List<int>> quality);
+        partial void FormatGetHistory(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, ref Option<bool> includeMovie, Option<List<int>> eventType, ref Option<string> downloadId, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> languages, Option<List<int>> quality);
 
         /// <summary>
         /// Validates the request parameters
@@ -340,11 +342,12 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"></param>
         /// <param name="eventType"></param>
         /// <param name="downloadId"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
         /// <returns></returns>
-        private void ValidateGetHistory(Option<string> sortKey, Option<List<int>> eventType, Option<string> downloadId, Option<List<int>> movieIds, Option<List<int>> languages, Option<List<int>> quality)
+        private void ValidateGetHistory(Option<string> sortKey, Option<List<int>> eventType, Option<string> downloadId, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> languages, Option<List<int>> quality)
         {
             if (sortKey.IsSet && sortKey.Value == null)
                 throw new ArgumentNullException(nameof(sortKey));
@@ -355,8 +358,11 @@ namespace Whisparr5.Net.Api
             if (downloadId.IsSet && downloadId.Value == null)
                 throw new ArgumentNullException(nameof(downloadId));
 
-            if (movieIds.IsSet && movieIds.Value == null)
-                throw new ArgumentNullException(nameof(movieIds));
+            if (movieTitle.IsSet && movieTitle.Value == null)
+                throw new ArgumentNullException(nameof(movieTitle));
+
+            if (movieTitleOp.IsSet && movieTitleOp.Value == null)
+                throw new ArgumentNullException(nameof(movieTitleOp));
 
             if (languages.IsSet && languages.Value == null)
                 throw new ArgumentNullException(nameof(languages));
@@ -376,13 +382,14 @@ namespace Whisparr5.Net.Api
         /// <param name="includeMovie"></param>
         /// <param name="eventType"></param>
         /// <param name="downloadId"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
-        private void AfterGetHistoryDefaultImplementation(IGetHistoryApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeMovie, Option<List<int>> eventType, Option<string> downloadId, Option<List<int>> movieIds, Option<List<int>> languages, Option<List<int>> quality)
+        private void AfterGetHistoryDefaultImplementation(IGetHistoryApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeMovie, Option<List<int>> eventType, Option<string> downloadId, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> languages, Option<List<int>> quality)
         {
             bool suppressDefaultLog = false;
-            AfterGetHistory(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieIds, languages, quality);
+            AfterGetHistory(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieTitle, movieTitleOp, languages, quality);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -399,10 +406,11 @@ namespace Whisparr5.Net.Api
         /// <param name="includeMovie"></param>
         /// <param name="eventType"></param>
         /// <param name="downloadId"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
-        partial void AfterGetHistory(ref bool suppressDefaultLog, IGetHistoryApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeMovie, Option<List<int>> eventType, Option<string> downloadId, Option<List<int>> movieIds, Option<List<int>> languages, Option<List<int>> quality);
+        partial void AfterGetHistory(ref bool suppressDefaultLog, IGetHistoryApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeMovie, Option<List<int>> eventType, Option<string> downloadId, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> languages, Option<List<int>> quality);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -417,13 +425,14 @@ namespace Whisparr5.Net.Api
         /// <param name="includeMovie"></param>
         /// <param name="eventType"></param>
         /// <param name="downloadId"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
-        private void OnErrorGetHistoryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeMovie, Option<List<int>> eventType, Option<string> downloadId, Option<List<int>> movieIds, Option<List<int>> languages, Option<List<int>> quality)
+        private void OnErrorGetHistoryDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeMovie, Option<List<int>> eventType, Option<string> downloadId, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> languages, Option<List<int>> quality)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetHistory(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieIds, languages, quality);
+            OnErrorGetHistory(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieTitle, movieTitleOp, languages, quality);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -442,10 +451,11 @@ namespace Whisparr5.Net.Api
         /// <param name="includeMovie"></param>
         /// <param name="eventType"></param>
         /// <param name="downloadId"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
-        partial void OnErrorGetHistory(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeMovie, Option<List<int>> eventType, Option<string> downloadId, Option<List<int>> movieIds, Option<List<int>> languages, Option<List<int>> quality);
+        partial void OnErrorGetHistory(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeMovie, Option<List<int>> eventType, Option<string> downloadId, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> languages, Option<List<int>> quality);
 
         /// <summary>
         ///  
@@ -457,16 +467,17 @@ namespace Whisparr5.Net.Api
         /// <param name="includeMovie"> (optional)</param>
         /// <param name="eventType"> (optional)</param>
         /// <param name="downloadId"> (optional)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="languages"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetHistoryApiResponse"/>&gt;</returns>
-        public async Task<IGetHistoryApiResponse?> GetHistoryOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeMovie = default, Option<List<int>> eventType = default, Option<string> downloadId = default, Option<List<int>> movieIds = default, Option<List<int>> languages = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetHistoryApiResponse?> GetHistoryOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeMovie = default, Option<List<int>> eventType = default, Option<string> downloadId = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> languages = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetHistoryAsync(page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieIds, languages, quality, cancellationToken).ConfigureAwait(false);
+                return await GetHistoryAsync(page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieTitle, movieTitleOp, languages, quality, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -485,20 +496,21 @@ namespace Whisparr5.Net.Api
         /// <param name="includeMovie"> (optional)</param>
         /// <param name="eventType"> (optional)</param>
         /// <param name="downloadId"> (optional)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="languages"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetHistoryApiResponse"/>&gt;</returns>
-        public async Task<IGetHistoryApiResponse> GetHistoryAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeMovie = default, Option<List<int>> eventType = default, Option<string> downloadId = default, Option<List<int>> movieIds = default, Option<List<int>> languages = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetHistoryApiResponse> GetHistoryAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeMovie = default, Option<List<int>> eventType = default, Option<string> downloadId = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> languages = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateGetHistory(sortKey, eventType, downloadId, movieIds, languages, quality);
+                ValidateGetHistory(sortKey, eventType, downloadId, movieTitle, movieTitleOp, languages, quality);
 
-                FormatGetHistory(ref page, ref pageSize, ref sortKey, ref sortDirection, ref includeMovie, eventType, ref downloadId, movieIds, languages, quality);
+                FormatGetHistory(ref page, ref pageSize, ref sortKey, ref sortDirection, ref includeMovie, eventType, ref downloadId, movieTitle, movieTitleOp, languages, quality);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -532,8 +544,11 @@ namespace Whisparr5.Net.Api
                     if (downloadId.IsSet)
                         parseQueryStringLocalVar["downloadId"] = ClientUtils.ParameterToString(downloadId.Value);
 
-                    if (movieIds.IsSet)
-                        parseQueryStringLocalVar["movieIds"] = ClientUtils.ParameterToString(movieIds.Value);
+                    if (movieTitle.IsSet)
+                        parseQueryStringLocalVar["movieTitle"] = ClientUtils.ParameterToString(movieTitle.Value);
+
+                    if (movieTitleOp.IsSet)
+                        parseQueryStringLocalVar["movieTitleOp"] = ClientUtils.ParameterToString(movieTitleOp.Value);
 
                     if (languages.IsSet)
                         parseQueryStringLocalVar["languages"] = ClientUtils.ParameterToString(languages.Value);
@@ -576,7 +591,7 @@ namespace Whisparr5.Net.Api
                             }
                         }
 
-                        AfterGetHistoryDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieIds, languages, quality);
+                        AfterGetHistoryDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieTitle, movieTitleOp, languages, quality);
 
                         Events.ExecuteOnGetHistory(apiResponseLocalVar);
 
@@ -590,7 +605,7 @@ namespace Whisparr5.Net.Api
             }
             catch(Exception e)
             {
-                OnErrorGetHistoryDefaultImplementation(e, "/api/v5/history", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieIds, languages, quality);
+                OnErrorGetHistoryDefaultImplementation(e, "/api/v5/history", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, includeMovie, eventType, downloadId, movieTitle, movieTitleOp, languages, quality);
                 Events.ExecuteOnErrorGetHistory(e);
                 throw;
             }

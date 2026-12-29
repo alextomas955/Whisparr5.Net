@@ -197,6 +197,8 @@ namespace Whisparr5.Net.Client
                 return ImportExclusionTypeValueConverter.ToJsonValue(importExclusionType);
             if (obj is ImportListType importListType)
                 return ImportListTypeValueConverter.ToJsonValue(importListType);
+            if (obj is ImportRejectionReason importRejectionReason)
+                return ImportRejectionReasonValueConverter.ToJsonValue(importRejectionReason);
             if (obj is ItemType itemType)
                 return ItemTypeValueConverter.ToJsonValue(itemType);
             if (obj is MatchTier matchTier)

@@ -51,9 +51,10 @@ namespace Whisparr5.Net.Model
         /// <param name="indexerFlags">indexerFlags</param>
         /// <param name="rejections">rejections</param>
         /// <param name="fingerprintCandidates">fingerprintCandidates</param>
+        /// <param name="possibleMovieIds">possibleMovieIds</param>
         /// <param name="fingerprintConflictMovieId">fingerprintConflictMovieId</param>
         [JsonConstructor]
-        public ManualImportResource(Option<int?> id = default, Option<string?> path = default, Option<string?> relativePath = default, Option<string?> folderName = default, Option<string?> name = default, Option<long?> size = default, Option<MovieResource?> movie = default, Option<int?> movieFileId = default, Option<string?> releaseGroup = default, Option<QualityModel?> quality = default, Option<List<Language>?> languages = default, Option<int?> qualityWeight = default, Option<string?> downloadId = default, Option<List<CustomFormatResource>?> customFormats = default, Option<int?> customFormatScore = default, Option<int?> indexerFlags = default, Option<List<ImportRejectionResource>?> rejections = default, Option<List<FingerprintCandidate>?> fingerprintCandidates = default, Option<int?> fingerprintConflictMovieId = default)
+        public ManualImportResource(Option<int?> id = default, Option<string?> path = default, Option<string?> relativePath = default, Option<string?> folderName = default, Option<string?> name = default, Option<long?> size = default, Option<MovieResource?> movie = default, Option<int?> movieFileId = default, Option<string?> releaseGroup = default, Option<QualityModel?> quality = default, Option<List<Language>?> languages = default, Option<int?> qualityWeight = default, Option<string?> downloadId = default, Option<List<CustomFormatResource>?> customFormats = default, Option<int?> customFormatScore = default, Option<int?> indexerFlags = default, Option<List<ImportRejectionResource>?> rejections = default, Option<List<FingerprintCandidate>?> fingerprintCandidates = default, Option<List<int>?> possibleMovieIds = default, Option<int?> fingerprintConflictMovieId = default)
         {
             IdOption = id;
             PathOption = path;
@@ -73,6 +74,7 @@ namespace Whisparr5.Net.Model
             IndexerFlagsOption = indexerFlags;
             RejectionsOption = rejections;
             FingerprintCandidatesOption = fingerprintCandidates;
+            PossibleMovieIdsOption = possibleMovieIds;
             FingerprintConflictMovieIdOption = fingerprintConflictMovieId;
             OnCreated();
         }
@@ -314,6 +316,19 @@ namespace Whisparr5.Net.Model
         public List<FingerprintCandidate>? FingerprintCandidates { get { return this.FingerprintCandidatesOption.Value; } set { this.FingerprintCandidatesOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of PossibleMovieIds
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<List<int>?> PossibleMovieIdsOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets PossibleMovieIds
+        /// </summary>
+        [JsonPropertyName("possibleMovieIds")]
+        public List<int>? PossibleMovieIds { get { return this.PossibleMovieIdsOption.Value; } set { this.PossibleMovieIdsOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of FingerprintConflictMovieId
         /// </summary>
         [JsonIgnore]
@@ -352,6 +367,7 @@ namespace Whisparr5.Net.Model
             sb.Append("  IndexerFlags: ").Append(IndexerFlags).Append("\n");
             sb.Append("  Rejections: ").Append(Rejections).Append("\n");
             sb.Append("  FingerprintCandidates: ").Append(FingerprintCandidates).Append("\n");
+            sb.Append("  PossibleMovieIds: ").Append(PossibleMovieIds).Append("\n");
             sb.Append("  FingerprintConflictMovieId: ").Append(FingerprintConflictMovieId).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -418,6 +434,7 @@ namespace Whisparr5.Net.Model
             Option<int?> indexerFlags = default;
             Option<List<ImportRejectionResource>?> rejections = default;
             Option<List<FingerprintCandidate>?> fingerprintCandidates = default;
+            Option<List<int>?> possibleMovieIds = default;
             Option<int?> fingerprintConflictMovieId = default;
 
             while (utf8JsonReader.Read())
@@ -489,6 +506,9 @@ namespace Whisparr5.Net.Model
                         case "fingerprintCandidates":
                             fingerprintCandidates = new Option<List<FingerprintCandidate>?>(JsonSerializer.Deserialize<List<FingerprintCandidate>>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
+                        case "possibleMovieIds":
+                            possibleMovieIds = new Option<List<int>?>(JsonSerializer.Deserialize<List<int>>(ref utf8JsonReader, jsonSerializerOptions));
+                            break;
                         case "fingerprintConflictMovieId":
                             fingerprintConflictMovieId = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
@@ -519,7 +539,7 @@ namespace Whisparr5.Net.Model
             if (indexerFlags.IsSet && indexerFlags.Value == null)
                 throw new ArgumentNullException(nameof(indexerFlags), "Property is not nullable for class ManualImportResource.");
 
-            return new ManualImportResource(id, path, relativePath, folderName, name, size, movie, movieFileId, releaseGroup, quality, languages, qualityWeight, downloadId, customFormats, customFormatScore, indexerFlags, rejections, fingerprintCandidates, fingerprintConflictMovieId);
+            return new ManualImportResource(id, path, relativePath, folderName, name, size, movie, movieFileId, releaseGroup, quality, languages, qualityWeight, downloadId, customFormats, customFormatScore, indexerFlags, rejections, fingerprintCandidates, possibleMovieIds, fingerprintConflictMovieId);
         }
 
         /// <summary>
@@ -651,6 +671,14 @@ namespace Whisparr5.Net.Model
                 }
                 else
                     writer.WriteNull("fingerprintCandidates");
+            if (manualImportResource.PossibleMovieIdsOption.IsSet)
+                if (manualImportResource.PossibleMovieIdsOption.Value != null)
+                {
+                    writer.WritePropertyName("possibleMovieIds");
+                    JsonSerializer.Serialize(writer, manualImportResource.PossibleMovieIds, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("possibleMovieIds");
             if (manualImportResource.FingerprintConflictMovieIdOption.IsSet)
                 if (manualImportResource.FingerprintConflictMovieIdOption.Value != null)
                     writer.WriteNumber("fingerprintConflictMovieId", manualImportResource.FingerprintConflictMovieIdOption.Value!.Value);

@@ -50,12 +50,13 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="monitored"> (optional, default to true)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="qualityProfileIds"> (optional)</param>
         /// <param name="movieTags"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetWantedMissingApiResponse"/>&gt;</returns>
-        Task<IGetWantedMissingApiResponse> GetWantedMissingAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<int>> movieIds = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetWantedMissingApiResponse> GetWantedMissingAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 
@@ -68,12 +69,13 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="monitored"> (optional, default to true)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="qualityProfileIds"> (optional)</param>
         /// <param name="movieTags"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetWantedMissingApiResponse"/>?&gt;</returns>
-        Task<IGetWantedMissingApiResponse?> GetWantedMissingOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<int>> movieIds = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetWantedMissingApiResponse?> GetWantedMissingOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, System.Threading.CancellationToken cancellationToken = default);
     }
 
     /// <summary>
@@ -155,23 +157,27 @@ namespace Whisparr5.Net.Api
             ApiKeyProvider = apiKeyProvider;
         }
 
-        partial void FormatGetWantedMissing(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, ref Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags);
+        partial void FormatGetWantedMissing(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, ref Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags);
 
         /// <summary>
         /// Validates the request parameters
         /// </summary>
         /// <param name="sortKey"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
         /// <returns></returns>
-        private void ValidateGetWantedMissing(Option<string> sortKey, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags)
+        private void ValidateGetWantedMissing(Option<string> sortKey, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags)
         {
             if (sortKey.IsSet && sortKey.Value == null)
                 throw new ArgumentNullException(nameof(sortKey));
 
-            if (movieIds.IsSet && movieIds.Value == null)
-                throw new ArgumentNullException(nameof(movieIds));
+            if (movieTitle.IsSet && movieTitle.Value == null)
+                throw new ArgumentNullException(nameof(movieTitle));
+
+            if (movieTitleOp.IsSet && movieTitleOp.Value == null)
+                throw new ArgumentNullException(nameof(movieTitleOp));
 
             if (qualityProfileIds.IsSet && qualityProfileIds.Value == null)
                 throw new ArgumentNullException(nameof(qualityProfileIds));
@@ -189,13 +195,14 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
         /// <param name="monitored"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
-        private void AfterGetWantedMissingDefaultImplementation(IGetWantedMissingApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags)
+        private void AfterGetWantedMissingDefaultImplementation(IGetWantedMissingApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags)
         {
             bool suppressDefaultLog = false;
-            AfterGetWantedMissing(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags);
+            AfterGetWantedMissing(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -210,10 +217,11 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
         /// <param name="monitored"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
-        partial void AfterGetWantedMissing(ref bool suppressDefaultLog, IGetWantedMissingApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags);
+        partial void AfterGetWantedMissing(ref bool suppressDefaultLog, IGetWantedMissingApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -226,13 +234,14 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
         /// <param name="monitored"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
-        private void OnErrorGetWantedMissingDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags)
+        private void OnErrorGetWantedMissingDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetWantedMissing(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags);
+            OnErrorGetWantedMissing(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -249,10 +258,11 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
         /// <param name="monitored"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
-        partial void OnErrorGetWantedMissing(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags);
+        partial void OnErrorGetWantedMissing(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags);
 
         /// <summary>
         ///  
@@ -262,16 +272,17 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="monitored"> (optional, default to true)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="qualityProfileIds"> (optional)</param>
         /// <param name="movieTags"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetWantedMissingApiResponse"/>&gt;</returns>
-        public async Task<IGetWantedMissingApiResponse?> GetWantedMissingOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<int>> movieIds = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetWantedMissingApiResponse?> GetWantedMissingOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetWantedMissingAsync(page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags, cancellationToken).ConfigureAwait(false);
+                return await GetWantedMissingAsync(page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -288,20 +299,21 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="monitored"> (optional, default to true)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="qualityProfileIds"> (optional)</param>
         /// <param name="movieTags"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetWantedMissingApiResponse"/>&gt;</returns>
-        public async Task<IGetWantedMissingApiResponse> GetWantedMissingAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<int>> movieIds = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetWantedMissingApiResponse> GetWantedMissingAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateGetWantedMissing(sortKey, movieIds, qualityProfileIds, movieTags);
+                ValidateGetWantedMissing(sortKey, movieTitle, movieTitleOp, qualityProfileIds, movieTags);
 
-                FormatGetWantedMissing(ref page, ref pageSize, ref sortKey, ref sortDirection, ref monitored, movieIds, qualityProfileIds, movieTags);
+                FormatGetWantedMissing(ref page, ref pageSize, ref sortKey, ref sortDirection, ref monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -329,8 +341,11 @@ namespace Whisparr5.Net.Api
                     if (monitored.IsSet)
                         parseQueryStringLocalVar["monitored"] = ClientUtils.ParameterToString(monitored.Value);
 
-                    if (movieIds.IsSet)
-                        parseQueryStringLocalVar["movieIds"] = ClientUtils.ParameterToString(movieIds.Value);
+                    if (movieTitle.IsSet)
+                        parseQueryStringLocalVar["movieTitle"] = ClientUtils.ParameterToString(movieTitle.Value);
+
+                    if (movieTitleOp.IsSet)
+                        parseQueryStringLocalVar["movieTitleOp"] = ClientUtils.ParameterToString(movieTitleOp.Value);
 
                     if (qualityProfileIds.IsSet)
                         parseQueryStringLocalVar["qualityProfileIds"] = ClientUtils.ParameterToString(qualityProfileIds.Value);
@@ -373,7 +388,7 @@ namespace Whisparr5.Net.Api
                             }
                         }
 
-                        AfterGetWantedMissingDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags);
+                        AfterGetWantedMissingDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags);
 
                         Events.ExecuteOnGetWantedMissing(apiResponseLocalVar);
 
@@ -387,7 +402,7 @@ namespace Whisparr5.Net.Api
             }
             catch(Exception e)
             {
-                OnErrorGetWantedMissingDefaultImplementation(e, "/api/v5/wanted/missing", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags);
+                OnErrorGetWantedMissingDefaultImplementation(e, "/api/v5/wanted/missing", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags);
                 Events.ExecuteOnErrorGetWantedMissing(e);
                 throw;
             }
