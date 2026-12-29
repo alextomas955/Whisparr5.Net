@@ -54,8 +54,11 @@ def spec_changes(old, new):
     def compare_rest(before, after, name, handled):
         for key in sorted(set(before) | set(after)):
             if key not in handled and before.get(key) != after.get(key):
-                # A description is quoted because it can state a rule the schema does not.
-                detail = ' is now "{}"'.format(after.get(key)) if key == "description" else "."
+                # A description is shown because it can state a rule the schema does not. As JSON it
+                # stays on one line.
+                detail = "."
+                if key == "description":
+                    detail = " is now {}.".format(json.dumps(after.get(key), ensure_ascii=False))
                 changes["Changed"].append("`{}`: `{}`{}".format(name, key, detail))
 
     before, after = operations(old), operations(new)
