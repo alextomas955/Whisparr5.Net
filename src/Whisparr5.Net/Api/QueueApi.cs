@@ -113,14 +113,15 @@ namespace Whisparr5.Net.Api
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="includeUnknownMovieItems"> (optional, default to false)</param>
         /// <param name="includeMovie"> (optional, default to false)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="protocol"> (optional)</param>
         /// <param name="languages"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="status"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetQueueApiResponse"/>&gt;</returns>
-        Task<IGetQueueApiResponse> GetQueueAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeUnknownMovieItems = default, Option<bool> includeMovie = default, Option<List<int>> movieIds = default, Option<DownloadProtocol> protocol = default, Option<List<int>> languages = default, Option<List<int>> quality = default, Option<List<QueueStatus>> status = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetQueueApiResponse> GetQueueAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeUnknownMovieItems = default, Option<bool> includeMovie = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<DownloadProtocol> protocol = default, Option<List<int>> languages = default, Option<List<int>> quality = default, Option<List<QueueStatus>> status = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 
@@ -134,14 +135,15 @@ namespace Whisparr5.Net.Api
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="includeUnknownMovieItems"> (optional, default to false)</param>
         /// <param name="includeMovie"> (optional, default to false)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="protocol"> (optional)</param>
         /// <param name="languages"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="status"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetQueueApiResponse"/>?&gt;</returns>
-        Task<IGetQueueApiResponse?> GetQueueOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeUnknownMovieItems = default, Option<bool> includeMovie = default, Option<List<int>> movieIds = default, Option<DownloadProtocol> protocol = default, Option<List<int>> languages = default, Option<List<int>> quality = default, Option<List<QueueStatus>> status = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetQueueApiResponse?> GetQueueOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeUnknownMovieItems = default, Option<bool> includeMovie = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<DownloadProtocol> protocol = default, Option<List<int>> languages = default, Option<List<int>> quality = default, Option<List<QueueStatus>> status = default, System.Threading.CancellationToken cancellationToken = default);
     }
 
     /// <summary>
@@ -784,24 +786,28 @@ namespace Whisparr5.Net.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetQueue(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, ref Option<bool> includeUnknownMovieItems, ref Option<bool> includeMovie, Option<List<int>> movieIds, ref Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status);
+        partial void FormatGetQueue(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, ref Option<bool> includeUnknownMovieItems, ref Option<bool> includeMovie, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, ref Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status);
 
         /// <summary>
         /// Validates the request parameters
         /// </summary>
         /// <param name="sortKey"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
         /// <param name="status"></param>
         /// <returns></returns>
-        private void ValidateGetQueue(Option<string> sortKey, Option<List<int>> movieIds, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status)
+        private void ValidateGetQueue(Option<string> sortKey, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status)
         {
             if (sortKey.IsSet && sortKey.Value == null)
                 throw new ArgumentNullException(nameof(sortKey));
 
-            if (movieIds.IsSet && movieIds.Value == null)
-                throw new ArgumentNullException(nameof(movieIds));
+            if (movieTitle.IsSet && movieTitle.Value == null)
+                throw new ArgumentNullException(nameof(movieTitle));
+
+            if (movieTitleOp.IsSet && movieTitleOp.Value == null)
+                throw new ArgumentNullException(nameof(movieTitleOp));
 
             if (languages.IsSet && languages.Value == null)
                 throw new ArgumentNullException(nameof(languages));
@@ -823,15 +829,16 @@ namespace Whisparr5.Net.Api
         /// <param name="sortDirection"></param>
         /// <param name="includeUnknownMovieItems"></param>
         /// <param name="includeMovie"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="protocol"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
         /// <param name="status"></param>
-        private void AfterGetQueueDefaultImplementation(IGetQueueApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeUnknownMovieItems, Option<bool> includeMovie, Option<List<int>> movieIds, Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status)
+        private void AfterGetQueueDefaultImplementation(IGetQueueApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeUnknownMovieItems, Option<bool> includeMovie, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status)
         {
             bool suppressDefaultLog = false;
-            AfterGetQueue(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieIds, protocol, languages, quality, status);
+            AfterGetQueue(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieTitle, movieTitleOp, protocol, languages, quality, status);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -847,12 +854,13 @@ namespace Whisparr5.Net.Api
         /// <param name="sortDirection"></param>
         /// <param name="includeUnknownMovieItems"></param>
         /// <param name="includeMovie"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="protocol"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
         /// <param name="status"></param>
-        partial void AfterGetQueue(ref bool suppressDefaultLog, IGetQueueApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeUnknownMovieItems, Option<bool> includeMovie, Option<List<int>> movieIds, Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status);
+        partial void AfterGetQueue(ref bool suppressDefaultLog, IGetQueueApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeUnknownMovieItems, Option<bool> includeMovie, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -866,15 +874,16 @@ namespace Whisparr5.Net.Api
         /// <param name="sortDirection"></param>
         /// <param name="includeUnknownMovieItems"></param>
         /// <param name="includeMovie"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="protocol"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
         /// <param name="status"></param>
-        private void OnErrorGetQueueDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeUnknownMovieItems, Option<bool> includeMovie, Option<List<int>> movieIds, Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status)
+        private void OnErrorGetQueueDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeUnknownMovieItems, Option<bool> includeMovie, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetQueue(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieIds, protocol, languages, quality, status);
+            OnErrorGetQueue(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieTitle, movieTitleOp, protocol, languages, quality, status);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -892,12 +901,13 @@ namespace Whisparr5.Net.Api
         /// <param name="sortDirection"></param>
         /// <param name="includeUnknownMovieItems"></param>
         /// <param name="includeMovie"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="protocol"></param>
         /// <param name="languages"></param>
         /// <param name="quality"></param>
         /// <param name="status"></param>
-        partial void OnErrorGetQueue(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeUnknownMovieItems, Option<bool> includeMovie, Option<List<int>> movieIds, Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status);
+        partial void OnErrorGetQueue(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> includeUnknownMovieItems, Option<bool> includeMovie, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<DownloadProtocol> protocol, Option<List<int>> languages, Option<List<int>> quality, Option<List<QueueStatus>> status);
 
         /// <summary>
         ///  
@@ -908,18 +918,19 @@ namespace Whisparr5.Net.Api
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="includeUnknownMovieItems"> (optional, default to false)</param>
         /// <param name="includeMovie"> (optional, default to false)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="protocol"> (optional)</param>
         /// <param name="languages"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="status"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetQueueApiResponse"/>&gt;</returns>
-        public async Task<IGetQueueApiResponse?> GetQueueOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeUnknownMovieItems = default, Option<bool> includeMovie = default, Option<List<int>> movieIds = default, Option<DownloadProtocol> protocol = default, Option<List<int>> languages = default, Option<List<int>> quality = default, Option<List<QueueStatus>> status = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetQueueApiResponse?> GetQueueOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeUnknownMovieItems = default, Option<bool> includeMovie = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<DownloadProtocol> protocol = default, Option<List<int>> languages = default, Option<List<int>> quality = default, Option<List<QueueStatus>> status = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetQueueAsync(page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieIds, protocol, languages, quality, status, cancellationToken).ConfigureAwait(false);
+                return await GetQueueAsync(page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieTitle, movieTitleOp, protocol, languages, quality, status, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -937,22 +948,23 @@ namespace Whisparr5.Net.Api
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="includeUnknownMovieItems"> (optional, default to false)</param>
         /// <param name="includeMovie"> (optional, default to false)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="protocol"> (optional)</param>
         /// <param name="languages"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="status"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetQueueApiResponse"/>&gt;</returns>
-        public async Task<IGetQueueApiResponse> GetQueueAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeUnknownMovieItems = default, Option<bool> includeMovie = default, Option<List<int>> movieIds = default, Option<DownloadProtocol> protocol = default, Option<List<int>> languages = default, Option<List<int>> quality = default, Option<List<QueueStatus>> status = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetQueueApiResponse> GetQueueAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> includeUnknownMovieItems = default, Option<bool> includeMovie = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<DownloadProtocol> protocol = default, Option<List<int>> languages = default, Option<List<int>> quality = default, Option<List<QueueStatus>> status = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateGetQueue(sortKey, movieIds, languages, quality, status);
+                ValidateGetQueue(sortKey, movieTitle, movieTitleOp, languages, quality, status);
 
-                FormatGetQueue(ref page, ref pageSize, ref sortKey, ref sortDirection, ref includeUnknownMovieItems, ref includeMovie, movieIds, ref protocol, languages, quality, status);
+                FormatGetQueue(ref page, ref pageSize, ref sortKey, ref sortDirection, ref includeUnknownMovieItems, ref includeMovie, movieTitle, movieTitleOp, ref protocol, languages, quality, status);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -983,8 +995,11 @@ namespace Whisparr5.Net.Api
                     if (includeMovie.IsSet)
                         parseQueryStringLocalVar["includeMovie"] = ClientUtils.ParameterToString(includeMovie.Value);
 
-                    if (movieIds.IsSet)
-                        parseQueryStringLocalVar["movieIds"] = ClientUtils.ParameterToString(movieIds.Value);
+                    if (movieTitle.IsSet)
+                        parseQueryStringLocalVar["movieTitle"] = ClientUtils.ParameterToString(movieTitle.Value);
+
+                    if (movieTitleOp.IsSet)
+                        parseQueryStringLocalVar["movieTitleOp"] = ClientUtils.ParameterToString(movieTitleOp.Value);
 
                     if (protocol.IsSet)
                         parseQueryStringLocalVar["protocol"] = ClientUtils.ParameterToString(protocol.Value);
@@ -1033,7 +1048,7 @@ namespace Whisparr5.Net.Api
                             }
                         }
 
-                        AfterGetQueueDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieIds, protocol, languages, quality, status);
+                        AfterGetQueueDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieTitle, movieTitleOp, protocol, languages, quality, status);
 
                         Events.ExecuteOnGetQueue(apiResponseLocalVar);
 
@@ -1047,7 +1062,7 @@ namespace Whisparr5.Net.Api
             }
             catch(Exception e)
             {
-                OnErrorGetQueueDefaultImplementation(e, "/api/v5/queue", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieIds, protocol, languages, quality, status);
+                OnErrorGetQueueDefaultImplementation(e, "/api/v5/queue", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, includeUnknownMovieItems, includeMovie, movieTitle, movieTitleOp, protocol, languages, quality, status);
                 Events.ExecuteOnErrorGetQueue(e);
                 throw;
             }

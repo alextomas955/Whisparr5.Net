@@ -786,13 +786,22 @@
             }
           },
           {
-            "name": "movieIds",
+            "name": "movieTitle",
             "in": "query",
             "schema": {
               "type": "array",
               "items": {
-                "type": "integer",
-                "format": "int32"
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "movieTitleOp",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             }
           },
@@ -1905,13 +1914,22 @@
             }
           },
           {
-            "name": "movieIds",
+            "name": "movieTitle",
             "in": "query",
             "schema": {
               "type": "array",
               "items": {
-                "type": "integer",
-                "format": "int32"
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "movieTitleOp",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             }
           },
@@ -3007,13 +3025,22 @@
             }
           },
           {
-            "name": "movieIds",
+            "name": "movieTitle",
             "in": "query",
             "schema": {
               "type": "array",
               "items": {
-                "type": "integer",
-                "format": "int32"
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "movieTitleOp",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             }
           },
@@ -5979,13 +6006,22 @@
             }
           },
           {
-            "name": "movieIds",
+            "name": "movieTitle",
             "in": "query",
             "schema": {
               "type": "array",
               "items": {
-                "type": "integer",
-                "format": "int32"
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "movieTitleOp",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             }
           },
@@ -6077,7 +6113,7 @@
           "Movie"
         ],
         "summary": "GET /movie?tmdbId=12345 OR /movie?tpdbId=tpdb-12345 OR /movie?stashId=stash-12345",
-        "description": "Look up movies by TMDB ID, TPDB ID, or Stash ID. If no query parameters are provided, returns all movies.",
+        "description": "Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.",
         "operationId": "getMovie",
         "parameters": [
           {
@@ -6103,15 +6139,6 @@
             "description": "",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "excludeLocalCovers",
-            "in": "query",
-            "description": "",
-            "schema": {
-              "type": "boolean",
-              "default": false
             }
           }
         ],
@@ -9013,13 +9040,22 @@
             }
           },
           {
-            "name": "movieIds",
+            "name": "movieTitle",
             "in": "query",
             "schema": {
               "type": "array",
               "items": {
-                "type": "integer",
-                "format": "int32"
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "movieTitleOp",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             }
           },
@@ -14101,12 +14137,46 @@
         ],
         "type": "string"
       },
+      "ImportRejectionReason": {
+        "enum": [
+          "unknown",
+          "fileLocked",
+          "unknownMovie",
+          "dangerousFile",
+          "executableFile",
+          "archiveFile",
+          "movieFolder",
+          "invalidFilePath",
+          "unsupportedExtension",
+          "invalidMovie",
+          "unableToParse",
+          "error",
+          "decisionError",
+          "movieAlreadyImported",
+          "minimumFreeSpace",
+          "noAudio",
+          "movieNotFoundInRelease",
+          "sample",
+          "sampleIndeterminate",
+          "unpacking",
+          "multiPartMovie",
+          "notQualityUpgrade",
+          "notRevisionUpgrade",
+          "notCustomFormatUpgrade",
+          "notCustomFormatUpgradeAfterRename",
+          "fingerprintConflict"
+        ],
+        "type": "string"
+      },
       "ImportRejectionResource": {
         "type": "object",
         "properties": {
           "reason": {
             "type": "string",
             "nullable": true
+          },
+          "reasonType": {
+            "$ref": "#/components/schemas/ImportRejectionReason"
           },
           "type": {
             "$ref": "#/components/schemas/RejectionType"
@@ -14644,6 +14714,14 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FingerprintCandidate"
+            },
+            "nullable": true
+          },
+          "possibleMovieIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
             },
             "nullable": true
           },
@@ -16400,6 +16478,11 @@
             "description": "Number of scenes (on disk) from this performer",
             "format": "int32"
           },
+          "sceneProgress": {
+            "type": "number",
+            "description": "Percentage of this performer's scenes that have a file on disk",
+            "format": "double"
+          },
           "hasJav": {
             "type": "boolean",
             "description": "Indicates if the performer has any associated JAV"
@@ -17945,6 +18028,10 @@
           "sceneCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "sceneProgress": {
+            "type": "number",
+            "format": "double"
           },
           "hasJav": {
             "type": "boolean"

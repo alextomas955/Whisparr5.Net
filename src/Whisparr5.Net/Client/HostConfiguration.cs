@@ -145,6 +145,8 @@ namespace Whisparr5.Net.Client
             _jsonOptions.Converters.Add(new ImportListResourceJsonConverter());
             _jsonOptions.Converters.Add(new ImportListTypeJsonConverter());
             _jsonOptions.Converters.Add(new ImportListTypeNullableJsonConverter());
+            _jsonOptions.Converters.Add(new ImportRejectionReasonJsonConverter());
+            _jsonOptions.Converters.Add(new ImportRejectionReasonNullableJsonConverter());
             _jsonOptions.Converters.Add(new ImportRejectionResourceJsonConverter());
             _jsonOptions.Converters.Add(new IndexerBulkResourceJsonConverter());
             _jsonOptions.Converters.Add(new IndexerConfigResourceJsonConverter());

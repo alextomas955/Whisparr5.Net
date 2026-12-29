@@ -3,6 +3,42 @@
 Every release of Whisparr5.Net is recorded here, newest first. The stability policy the version
 numbers refer to is at the bottom of this file and does not move.
 
+## 0.3.0
+
+Regenerated against Whisparr 5.0.0.531 (`v5.0.0-develop.531`).
+Names are the ones the specification uses.
+
+Removed:
+
+- `GET /api/v5/blocklist`: parameter `movieIds`.
+- `GET /api/v5/wanted/cutoff`: parameter `movieIds`.
+- `GET /api/v5/history`: parameter `movieIds`.
+- `GET /api/v5/wanted/missing`: parameter `movieIds`.
+- `GET /api/v5/movie`: parameter `excludeLocalCovers`.
+- `GET /api/v5/queue`: parameter `movieIds`.
+
+Changed:
+
+- `GET /api/v5/movie`: `description` is now "Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required."
+
+Added:
+
+- `GET /api/v5/blocklist`: parameter `movieTitle`.
+- `GET /api/v5/blocklist`: parameter `movieTitleOp`.
+- `GET /api/v5/wanted/cutoff`: parameter `movieTitle`.
+- `GET /api/v5/wanted/cutoff`: parameter `movieTitleOp`.
+- `GET /api/v5/history`: parameter `movieTitle`.
+- `GET /api/v5/history`: parameter `movieTitleOp`.
+- `GET /api/v5/wanted/missing`: parameter `movieTitle`.
+- `GET /api/v5/wanted/missing`: parameter `movieTitleOp`.
+- `GET /api/v5/queue`: parameter `movieTitle`.
+- `GET /api/v5/queue`: parameter `movieTitleOp`.
+- Schema `ImportRejectionReason`.
+- `ImportRejectionResource`: property `reasonType`.
+- `ManualImportResource`: property `possibleMovieIds`.
+- `PerformerResource`: property `sceneProgress`.
+- `StudioResource`: property `sceneProgress`.
+
 ## 0.2.0
 
 Released 2026-12-25. Regenerated against Whisparr 5.0.0.470 (`v5.0.0-develop.470`).

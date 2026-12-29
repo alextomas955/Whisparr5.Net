@@ -175,6 +175,7 @@ src/Whisparr5.Net/Model/ImportListExclusionResourcePagingResource.cs
 src/Whisparr5.Net/Model/ImportListMoviesResource.cs
 src/Whisparr5.Net/Model/ImportListResource.cs
 src/Whisparr5.Net/Model/ImportListType.cs
+src/Whisparr5.Net/Model/ImportRejectionReason.cs
 src/Whisparr5.Net/Model/ImportRejectionResource.cs
 src/Whisparr5.Net/Model/IndexerBulkResource.cs
 src/Whisparr5.Net/Model/IndexerConfigResource.cs
