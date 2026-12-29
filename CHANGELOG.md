@@ -5,7 +5,7 @@ numbers refer to is at the bottom of this file and does not move.
 
 ## 0.2.0
 
-Not yet released. Regenerated against Whisparr 5.0.0.470 (`v5.0.0-develop.470`).
+Released 2026-12-25. Regenerated against Whisparr 5.0.0.470 (`v5.0.0-develop.470`).
 
 Breaking:
 
