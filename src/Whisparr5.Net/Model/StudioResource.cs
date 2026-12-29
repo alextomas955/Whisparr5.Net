@@ -62,6 +62,7 @@ namespace Whisparr5.Net.Model
         /// <param name="totalSceneCount">totalSceneCount</param>
         /// <param name="movieCount">movieCount</param>
         /// <param name="sceneCount">sceneCount</param>
+        /// <param name="sceneProgress">sceneProgress</param>
         /// <param name="hasJav">hasJav</param>
         /// <param name="totalJavCount">totalJavCount</param>
         /// <param name="javCount">javCount</param>
@@ -69,7 +70,7 @@ namespace Whisparr5.Net.Model
         /// <param name="sizeOnDisk">sizeOnDisk</param>
         /// <param name="remotePoster">remotePoster</param>
         [JsonConstructor]
-        public StudioResource(Option<int?> id = default, Option<string?> title = default, Option<string?> sortTitle = default, Option<string?> searchTitle = default, Option<string?> foreignId = default, Option<int?> tmdbId = default, Option<string?> tpdbId = default, Option<string?> website = default, Option<string?> network = default, Option<List<MediaCover>?> images = default, Option<bool?> monitored = default, Option<StudioVisibility?> visibility = default, Option<bool?> moviesMonitored = default, Option<bool?> javMonitored = default, Option<bool?> downloadCovers = default, Option<bool?> whisparrMonitorNewItems = default, Option<StudioStatus?> status = default, Option<string?> afterDate = default, Option<string?> rootFolderPath = default, Option<int?> qualityProfileId = default, Option<bool?> searchOnAdd = default, Option<List<string>?> aliases = default, Option<List<int>?> tags = default, Option<bool?> hasMovies = default, Option<bool?> hasScenes = default, Option<int?> totalMovieCount = default, Option<int?> totalSceneCount = default, Option<int?> movieCount = default, Option<int?> sceneCount = default, Option<bool?> hasJav = default, Option<int?> totalJavCount = default, Option<int?> javCount = default, Option<List<int>?> years = default, Option<long?> sizeOnDisk = default, Option<string?> remotePoster = default)
+        public StudioResource(Option<int?> id = default, Option<string?> title = default, Option<string?> sortTitle = default, Option<string?> searchTitle = default, Option<string?> foreignId = default, Option<int?> tmdbId = default, Option<string?> tpdbId = default, Option<string?> website = default, Option<string?> network = default, Option<List<MediaCover>?> images = default, Option<bool?> monitored = default, Option<StudioVisibility?> visibility = default, Option<bool?> moviesMonitored = default, Option<bool?> javMonitored = default, Option<bool?> downloadCovers = default, Option<bool?> whisparrMonitorNewItems = default, Option<StudioStatus?> status = default, Option<string?> afterDate = default, Option<string?> rootFolderPath = default, Option<int?> qualityProfileId = default, Option<bool?> searchOnAdd = default, Option<List<string>?> aliases = default, Option<List<int>?> tags = default, Option<bool?> hasMovies = default, Option<bool?> hasScenes = default, Option<int?> totalMovieCount = default, Option<int?> totalSceneCount = default, Option<int?> movieCount = default, Option<int?> sceneCount = default, Option<double?> sceneProgress = default, Option<bool?> hasJav = default, Option<int?> totalJavCount = default, Option<int?> javCount = default, Option<List<int>?> years = default, Option<long?> sizeOnDisk = default, Option<string?> remotePoster = default)
         {
             IdOption = id;
             TitleOption = title;
@@ -100,6 +101,7 @@ namespace Whisparr5.Net.Model
             TotalSceneCountOption = totalSceneCount;
             MovieCountOption = movieCount;
             SceneCountOption = sceneCount;
+            SceneProgressOption = sceneProgress;
             HasJavOption = hasJav;
             TotalJavCountOption = totalJavCount;
             JavCountOption = javCount;
@@ -489,6 +491,19 @@ namespace Whisparr5.Net.Model
         public int? SceneCount { get { return this.SceneCountOption.Value; } set { this.SceneCountOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of SceneProgress
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<double?> SceneProgressOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets SceneProgress
+        /// </summary>
+        [JsonPropertyName("sceneProgress")]
+        public double? SceneProgress { get { return this.SceneProgressOption.Value; } set { this.SceneProgressOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of HasJav
         /// </summary>
         [JsonIgnore]
@@ -603,6 +618,7 @@ namespace Whisparr5.Net.Model
             sb.Append("  TotalSceneCount: ").Append(TotalSceneCount).Append("\n");
             sb.Append("  MovieCount: ").Append(MovieCount).Append("\n");
             sb.Append("  SceneCount: ").Append(SceneCount).Append("\n");
+            sb.Append("  SceneProgress: ").Append(SceneProgress).Append("\n");
             sb.Append("  HasJav: ").Append(HasJav).Append("\n");
             sb.Append("  TotalJavCount: ").Append(TotalJavCount).Append("\n");
             sb.Append("  JavCount: ").Append(JavCount).Append("\n");
@@ -685,6 +701,7 @@ namespace Whisparr5.Net.Model
             Option<int?> totalSceneCount = default;
             Option<int?> movieCount = default;
             Option<int?> sceneCount = default;
+            Option<double?> sceneProgress = default;
             Option<bool?> hasJav = default;
             Option<int?> totalJavCount = default;
             Option<int?> javCount = default;
@@ -794,6 +811,9 @@ namespace Whisparr5.Net.Model
                         case "sceneCount":
                             sceneCount = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
+                        case "sceneProgress":
+                            sceneProgress = new Option<double?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (double?)null : utf8JsonReader.GetDouble());
+                            break;
                         case "hasJav":
                             hasJav = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
@@ -869,6 +889,9 @@ namespace Whisparr5.Net.Model
             if (sceneCount.IsSet && sceneCount.Value == null)
                 throw new ArgumentNullException(nameof(sceneCount), "Property is not nullable for class StudioResource.");
 
+            if (sceneProgress.IsSet && sceneProgress.Value == null)
+                throw new ArgumentNullException(nameof(sceneProgress), "Property is not nullable for class StudioResource.");
+
             if (hasJav.IsSet && hasJav.Value == null)
                 throw new ArgumentNullException(nameof(hasJav), "Property is not nullable for class StudioResource.");
 
@@ -881,7 +904,7 @@ namespace Whisparr5.Net.Model
             if (sizeOnDisk.IsSet && sizeOnDisk.Value == null)
                 throw new ArgumentNullException(nameof(sizeOnDisk), "Property is not nullable for class StudioResource.");
 
-            return new StudioResource(id, title, sortTitle, searchTitle, foreignId, tmdbId, tpdbId, website, network, images, monitored, visibility, moviesMonitored, javMonitored, downloadCovers, whisparrMonitorNewItems, status, afterDate, rootFolderPath, qualityProfileId, searchOnAdd, aliases, tags, hasMovies, hasScenes, totalMovieCount, totalSceneCount, movieCount, sceneCount, hasJav, totalJavCount, javCount, years, sizeOnDisk, remotePoster);
+            return new StudioResource(id, title, sortTitle, searchTitle, foreignId, tmdbId, tpdbId, website, network, images, monitored, visibility, moviesMonitored, javMonitored, downloadCovers, whisparrMonitorNewItems, status, afterDate, rootFolderPath, qualityProfileId, searchOnAdd, aliases, tags, hasMovies, hasScenes, totalMovieCount, totalSceneCount, movieCount, sceneCount, sceneProgress, hasJav, totalJavCount, javCount, years, sizeOnDisk, remotePoster);
         }
 
         /// <summary>
@@ -1040,6 +1063,9 @@ namespace Whisparr5.Net.Model
 
             if (studioResource.SceneCountOption.IsSet)
                 writer.WriteNumber("sceneCount", studioResource.SceneCountOption.Value!.Value);
+
+            if (studioResource.SceneProgressOption.IsSet)
+                writer.WriteNumber("sceneProgress", studioResource.SceneProgressOption.Value!.Value);
 
             if (studioResource.HasJavOption.IsSet)
                 writer.WriteBoolean("hasJav", studioResource.HasJavOption.Value!.Value);

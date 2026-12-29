@@ -81,12 +81,13 @@ namespace Whisparr5.Net.Model
         /// <param name="totalMovieCount">Total number of movies associated with this performer</param>
         /// <param name="totalSceneCount">Total number of scenes associated with this performer</param>
         /// <param name="sceneCount">Number of scenes (on disk) from this performer</param>
+        /// <param name="sceneProgress">Percentage of this performer&#39;s scenes that have a file on disk</param>
         /// <param name="hasJav">Indicates if the performer has any associated JAV</param>
         /// <param name="totalJavCount">Total number of JAV titles associated with this performer</param>
         /// <param name="javCount">Number of JAV titles (on disk) from this performer</param>
         /// <param name="sizeOnDisk">Total size in bytes of all files on disk associated with this performer///</param>
         [JsonConstructor]
-        public PerformerResource(Option<int?> id = default, Option<string?> fullName = default, Option<string?> name = default, Option<List<string>?> aliases = default, Option<Gender?> gender = default, Option<EyeColor?> eyeColor = default, Option<HairColor?> hairColor = default, Option<Ethnicity?> ethnicity = default, Option<string?> country = default, Option<EyeColor?> eyesColor = default, Option<HairColor?> hairColour = default, Option<int?> height = default, Option<string?> cupSize = default, Option<int?> bandSize = default, Option<int?> waistSize = default, Option<int?> hipSize = default, Option<BreastTypeEnum?> breastType = default, Option<PerformerStatus?> status = default, Option<int?> careerStart = default, Option<int?> careerEnd = default, Option<DateTime?> birthDate = default, Option<DateTime?> deathDate = default, Option<int?> age = default, Option<List<string>?> tattoos = default, Option<List<string>?> piercings = default, Option<string?> foreignId = default, Option<int?> tmdbId = default, Option<string?> tpdbId = default, Option<List<MediaCover>?> images = default, Option<bool?> monitored = default, Option<bool?> moviesMonitored = default, Option<bool?> javMonitored = default, Option<bool?> whisparrMonitorNewItems = default, Option<PerformerVisibility?> visibility = default, Option<bool?> downloadCovers = default, Option<string?> afterDate = default, Option<string?> rootFolderPath = default, Option<int?> qualityProfileId = default, Option<bool?> searchOnAdd = default, Option<List<int>?> tags = default, Option<string?> remotePoster = default, Option<DateTime?> added = default, Option<bool?> hasMovies = default, Option<bool?> hasScenes = default, Option<int?> movieCount = default, Option<int?> totalMovieCount = default, Option<int?> totalSceneCount = default, Option<int?> sceneCount = default, Option<bool?> hasJav = default, Option<int?> totalJavCount = default, Option<int?> javCount = default, Option<long?> sizeOnDisk = default)
+        public PerformerResource(Option<int?> id = default, Option<string?> fullName = default, Option<string?> name = default, Option<List<string>?> aliases = default, Option<Gender?> gender = default, Option<EyeColor?> eyeColor = default, Option<HairColor?> hairColor = default, Option<Ethnicity?> ethnicity = default, Option<string?> country = default, Option<EyeColor?> eyesColor = default, Option<HairColor?> hairColour = default, Option<int?> height = default, Option<string?> cupSize = default, Option<int?> bandSize = default, Option<int?> waistSize = default, Option<int?> hipSize = default, Option<BreastTypeEnum?> breastType = default, Option<PerformerStatus?> status = default, Option<int?> careerStart = default, Option<int?> careerEnd = default, Option<DateTime?> birthDate = default, Option<DateTime?> deathDate = default, Option<int?> age = default, Option<List<string>?> tattoos = default, Option<List<string>?> piercings = default, Option<string?> foreignId = default, Option<int?> tmdbId = default, Option<string?> tpdbId = default, Option<List<MediaCover>?> images = default, Option<bool?> monitored = default, Option<bool?> moviesMonitored = default, Option<bool?> javMonitored = default, Option<bool?> whisparrMonitorNewItems = default, Option<PerformerVisibility?> visibility = default, Option<bool?> downloadCovers = default, Option<string?> afterDate = default, Option<string?> rootFolderPath = default, Option<int?> qualityProfileId = default, Option<bool?> searchOnAdd = default, Option<List<int>?> tags = default, Option<string?> remotePoster = default, Option<DateTime?> added = default, Option<bool?> hasMovies = default, Option<bool?> hasScenes = default, Option<int?> movieCount = default, Option<int?> totalMovieCount = default, Option<int?> totalSceneCount = default, Option<int?> sceneCount = default, Option<double?> sceneProgress = default, Option<bool?> hasJav = default, Option<int?> totalJavCount = default, Option<int?> javCount = default, Option<long?> sizeOnDisk = default)
         {
             IdOption = id;
             FullNameOption = fullName;
@@ -136,6 +137,7 @@ namespace Whisparr5.Net.Model
             TotalMovieCountOption = totalMovieCount;
             TotalSceneCountOption = totalSceneCount;
             SceneCountOption = sceneCount;
+            SceneProgressOption = sceneProgress;
             HasJavOption = hasJav;
             TotalJavCountOption = totalJavCount;
             JavCountOption = javCount;
@@ -808,6 +810,20 @@ namespace Whisparr5.Net.Model
         public int? SceneCount { get { return this.SceneCountOption.Value; } set { this.SceneCountOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of SceneProgress
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<double?> SceneProgressOption { get; private set; }
+
+        /// <summary>
+        /// Percentage of this performer&#39;s scenes that have a file on disk
+        /// </summary>
+        /// <value>Percentage of this performer&#39;s scenes that have a file on disk</value>
+        [JsonPropertyName("sceneProgress")]
+        public double? SceneProgress { get { return this.SceneProgressOption.Value; } set { this.SceneProgressOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of HasJav
         /// </summary>
         [JsonIgnore]
@@ -919,6 +935,7 @@ namespace Whisparr5.Net.Model
             sb.Append("  TotalMovieCount: ").Append(TotalMovieCount).Append("\n");
             sb.Append("  TotalSceneCount: ").Append(TotalSceneCount).Append("\n");
             sb.Append("  SceneCount: ").Append(SceneCount).Append("\n");
+            sb.Append("  SceneProgress: ").Append(SceneProgress).Append("\n");
             sb.Append("  HasJav: ").Append(HasJav).Append("\n");
             sb.Append("  TotalJavCount: ").Append(TotalJavCount).Append("\n");
             sb.Append("  JavCount: ").Append(JavCount).Append("\n");
@@ -1033,6 +1050,7 @@ namespace Whisparr5.Net.Model
             Option<int?> totalMovieCount = default;
             Option<int?> totalSceneCount = default;
             Option<int?> sceneCount = default;
+            Option<double?> sceneProgress = default;
             Option<bool?> hasJav = default;
             Option<int?> totalJavCount = default;
             Option<int?> javCount = default;
@@ -1197,6 +1215,9 @@ namespace Whisparr5.Net.Model
                         case "sceneCount":
                             sceneCount = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
                             break;
+                        case "sceneProgress":
+                            sceneProgress = new Option<double?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (double?)null : utf8JsonReader.GetDouble());
+                            break;
                         case "hasJav":
                             hasJav = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
@@ -1290,6 +1311,9 @@ namespace Whisparr5.Net.Model
             if (sceneCount.IsSet && sceneCount.Value == null)
                 throw new ArgumentNullException(nameof(sceneCount), "Property is not nullable for class PerformerResource.");
 
+            if (sceneProgress.IsSet && sceneProgress.Value == null)
+                throw new ArgumentNullException(nameof(sceneProgress), "Property is not nullable for class PerformerResource.");
+
             if (hasJav.IsSet && hasJav.Value == null)
                 throw new ArgumentNullException(nameof(hasJav), "Property is not nullable for class PerformerResource.");
 
@@ -1302,7 +1326,7 @@ namespace Whisparr5.Net.Model
             if (sizeOnDisk.IsSet && sizeOnDisk.Value == null)
                 throw new ArgumentNullException(nameof(sizeOnDisk), "Property is not nullable for class PerformerResource.");
 
-            return new PerformerResource(id, fullName, name, aliases, gender, eyeColor, hairColor, ethnicity, country, eyesColor, hairColour, height, cupSize, bandSize, waistSize, hipSize, breastType, status, careerStart, careerEnd, birthDate, deathDate, age, tattoos, piercings, foreignId, tmdbId, tpdbId, images, monitored, moviesMonitored, javMonitored, whisparrMonitorNewItems, visibility, downloadCovers, afterDate, rootFolderPath, qualityProfileId, searchOnAdd, tags, remotePoster, added, hasMovies, hasScenes, movieCount, totalMovieCount, totalSceneCount, sceneCount, hasJav, totalJavCount, javCount, sizeOnDisk);
+            return new PerformerResource(id, fullName, name, aliases, gender, eyeColor, hairColor, ethnicity, country, eyesColor, hairColour, height, cupSize, bandSize, waistSize, hipSize, breastType, status, careerStart, careerEnd, birthDate, deathDate, age, tattoos, piercings, foreignId, tmdbId, tpdbId, images, monitored, moviesMonitored, javMonitored, whisparrMonitorNewItems, visibility, downloadCovers, afterDate, rootFolderPath, qualityProfileId, searchOnAdd, tags, remotePoster, added, hasMovies, hasScenes, movieCount, totalMovieCount, totalSceneCount, sceneCount, sceneProgress, hasJav, totalJavCount, javCount, sizeOnDisk);
         }
 
         /// <summary>
@@ -1569,6 +1593,9 @@ namespace Whisparr5.Net.Model
 
             if (performerResource.SceneCountOption.IsSet)
                 writer.WriteNumber("sceneCount", performerResource.SceneCountOption.Value!.Value);
+
+            if (performerResource.SceneProgressOption.IsSet)
+                writer.WriteNumber("sceneProgress", performerResource.SceneProgressOption.Value!.Value);
 
             if (performerResource.HasJavOption.IsSet)
                 writer.WriteBoolean("hasJav", performerResource.HasJavOption.Value!.Value);

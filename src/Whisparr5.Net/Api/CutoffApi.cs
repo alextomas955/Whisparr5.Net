@@ -50,13 +50,14 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="monitored"> (optional, default to true)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="qualityProfileIds"> (optional)</param>
         /// <param name="movieTags"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetWantedCutoffApiResponse"/>&gt;</returns>
-        Task<IGetWantedCutoffApiResponse> GetWantedCutoffAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<int>> movieIds = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetWantedCutoffApiResponse> GetWantedCutoffAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 
@@ -69,13 +70,14 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="monitored"> (optional, default to true)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="qualityProfileIds"> (optional)</param>
         /// <param name="movieTags"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetWantedCutoffApiResponse"/>?&gt;</returns>
-        Task<IGetWantedCutoffApiResponse?> GetWantedCutoffOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<int>> movieIds = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetWantedCutoffApiResponse?> GetWantedCutoffOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default);
     }
 
     /// <summary>
@@ -157,24 +159,28 @@ namespace Whisparr5.Net.Api
             ApiKeyProvider = apiKeyProvider;
         }
 
-        partial void FormatGetWantedCutoff(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, ref Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality);
+        partial void FormatGetWantedCutoff(ref Option<int> page, ref Option<int> pageSize, ref Option<string> sortKey, ref Option<SortDirection> sortDirection, ref Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality);
 
         /// <summary>
         /// Validates the request parameters
         /// </summary>
         /// <param name="sortKey"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
         /// <param name="quality"></param>
         /// <returns></returns>
-        private void ValidateGetWantedCutoff(Option<string> sortKey, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality)
+        private void ValidateGetWantedCutoff(Option<string> sortKey, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality)
         {
             if (sortKey.IsSet && sortKey.Value == null)
                 throw new ArgumentNullException(nameof(sortKey));
 
-            if (movieIds.IsSet && movieIds.Value == null)
-                throw new ArgumentNullException(nameof(movieIds));
+            if (movieTitle.IsSet && movieTitle.Value == null)
+                throw new ArgumentNullException(nameof(movieTitle));
+
+            if (movieTitleOp.IsSet && movieTitleOp.Value == null)
+                throw new ArgumentNullException(nameof(movieTitleOp));
 
             if (qualityProfileIds.IsSet && qualityProfileIds.Value == null)
                 throw new ArgumentNullException(nameof(qualityProfileIds));
@@ -195,14 +201,15 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
         /// <param name="monitored"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
         /// <param name="quality"></param>
-        private void AfterGetWantedCutoffDefaultImplementation(IGetWantedCutoffApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality)
+        private void AfterGetWantedCutoffDefaultImplementation(IGetWantedCutoffApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality)
         {
             bool suppressDefaultLog = false;
-            AfterGetWantedCutoff(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags, quality);
+            AfterGetWantedCutoff(ref suppressDefaultLog, apiResponseLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags, quality);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -217,11 +224,12 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
         /// <param name="monitored"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
         /// <param name="quality"></param>
-        partial void AfterGetWantedCutoff(ref bool suppressDefaultLog, IGetWantedCutoffApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality);
+        partial void AfterGetWantedCutoff(ref bool suppressDefaultLog, IGetWantedCutoffApiResponse apiResponseLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -234,14 +242,15 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
         /// <param name="monitored"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
         /// <param name="quality"></param>
-        private void OnErrorGetWantedCutoffDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality)
+        private void OnErrorGetWantedCutoffDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetWantedCutoff(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags, quality);
+            OnErrorGetWantedCutoff(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags, quality);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -258,11 +267,12 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"></param>
         /// <param name="sortDirection"></param>
         /// <param name="monitored"></param>
-        /// <param name="movieIds"></param>
+        /// <param name="movieTitle"></param>
+        /// <param name="movieTitleOp"></param>
         /// <param name="qualityProfileIds"></param>
         /// <param name="movieTags"></param>
         /// <param name="quality"></param>
-        partial void OnErrorGetWantedCutoff(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<int>> movieIds, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality);
+        partial void OnErrorGetWantedCutoff(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> page, Option<int> pageSize, Option<string> sortKey, Option<SortDirection> sortDirection, Option<bool> monitored, Option<List<string>> movieTitle, Option<List<string>> movieTitleOp, Option<List<int>> qualityProfileIds, Option<List<int>> movieTags, Option<List<int>> quality);
 
         /// <summary>
         ///  
@@ -272,17 +282,18 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="monitored"> (optional, default to true)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="qualityProfileIds"> (optional)</param>
         /// <param name="movieTags"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetWantedCutoffApiResponse"/>&gt;</returns>
-        public async Task<IGetWantedCutoffApiResponse?> GetWantedCutoffOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<int>> movieIds = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetWantedCutoffApiResponse?> GetWantedCutoffOrDefaultAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetWantedCutoffAsync(page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags, quality, cancellationToken).ConfigureAwait(false);
+                return await GetWantedCutoffAsync(page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags, quality, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -299,21 +310,22 @@ namespace Whisparr5.Net.Api
         /// <param name="sortKey"> (optional)</param>
         /// <param name="sortDirection"> (optional)</param>
         /// <param name="monitored"> (optional, default to true)</param>
-        /// <param name="movieIds"> (optional)</param>
+        /// <param name="movieTitle"> (optional)</param>
+        /// <param name="movieTitleOp"> (optional)</param>
         /// <param name="qualityProfileIds"> (optional)</param>
         /// <param name="movieTags"> (optional)</param>
         /// <param name="quality"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetWantedCutoffApiResponse"/>&gt;</returns>
-        public async Task<IGetWantedCutoffApiResponse> GetWantedCutoffAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<int>> movieIds = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetWantedCutoffApiResponse> GetWantedCutoffAsync(Option<int> page = default, Option<int> pageSize = default, Option<string> sortKey = default, Option<SortDirection> sortDirection = default, Option<bool> monitored = default, Option<List<string>> movieTitle = default, Option<List<string>> movieTitleOp = default, Option<List<int>> qualityProfileIds = default, Option<List<int>> movieTags = default, Option<List<int>> quality = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateGetWantedCutoff(sortKey, movieIds, qualityProfileIds, movieTags, quality);
+                ValidateGetWantedCutoff(sortKey, movieTitle, movieTitleOp, qualityProfileIds, movieTags, quality);
 
-                FormatGetWantedCutoff(ref page, ref pageSize, ref sortKey, ref sortDirection, ref monitored, movieIds, qualityProfileIds, movieTags, quality);
+                FormatGetWantedCutoff(ref page, ref pageSize, ref sortKey, ref sortDirection, ref monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags, quality);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -341,8 +353,11 @@ namespace Whisparr5.Net.Api
                     if (monitored.IsSet)
                         parseQueryStringLocalVar["monitored"] = ClientUtils.ParameterToString(monitored.Value);
 
-                    if (movieIds.IsSet)
-                        parseQueryStringLocalVar["movieIds"] = ClientUtils.ParameterToString(movieIds.Value);
+                    if (movieTitle.IsSet)
+                        parseQueryStringLocalVar["movieTitle"] = ClientUtils.ParameterToString(movieTitle.Value);
+
+                    if (movieTitleOp.IsSet)
+                        parseQueryStringLocalVar["movieTitleOp"] = ClientUtils.ParameterToString(movieTitleOp.Value);
 
                     if (qualityProfileIds.IsSet)
                         parseQueryStringLocalVar["qualityProfileIds"] = ClientUtils.ParameterToString(qualityProfileIds.Value);
@@ -388,7 +403,7 @@ namespace Whisparr5.Net.Api
                             }
                         }
 
-                        AfterGetWantedCutoffDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags, quality);
+                        AfterGetWantedCutoffDefaultImplementation(apiResponseLocalVar, page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags, quality);
 
                         Events.ExecuteOnGetWantedCutoff(apiResponseLocalVar);
 
@@ -402,7 +417,7 @@ namespace Whisparr5.Net.Api
             }
             catch(Exception e)
             {
-                OnErrorGetWantedCutoffDefaultImplementation(e, "/api/v5/wanted/cutoff", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, monitored, movieIds, qualityProfileIds, movieTags, quality);
+                OnErrorGetWantedCutoffDefaultImplementation(e, "/api/v5/wanted/cutoff", uriBuilderLocalVar.Path, page, pageSize, sortKey, sortDirection, monitored, movieTitle, movieTitleOp, qualityProfileIds, movieTags, quality);
                 Events.ExecuteOnErrorGetWantedCutoff(e);
                 throw;
             }
