@@ -15,6 +15,12 @@ library: generichost
 inputSpec: /local/spec/openapi.generated.json
 outputDir: /local
 
+# Holds one file, the image's own generichost api.mustache with the query lists corrected.
+# generator/generate.py writes it on every run. Without it a list in the query is sent as one
+# comma-separated value, which Whisparr refuses. The generator has no option for this. Its 7.29.0
+# release and its master branch carry the same template lines, checked 2026-12-30.
+templateDir: /local/templates
+
 # On, and it passes against 5.0.0.320. Whisparr 3 before 3.6.1 served a document that did not
 # validate: StaticResourceController carried an empty route alongside its {path} one, so the
 # operation generated for "/" declared a required path parameter nothing could resolve. Whisparr

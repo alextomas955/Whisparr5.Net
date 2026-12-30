@@ -50,9 +50,12 @@ sentence.
 Nothing under `src/Whisparr5.Net/` is ever hand-edited. That directory is openapi-generator output
 and every edit inside it is destroyed on the next regeneration.
 
-Customisation goes to one of three places instead:
+Customisation goes to one of four places instead:
 
 - Spec pre-processing, before the generator runs.
+- `repeat_list_parameters` in `generator/generate.py`, which corrects the generator's api template so
+  a list in the query repeats its name. It edits the template taken from the pinned image and stops
+  the run when the lines it replaces are not there.
 - `Directory.Build.props` at the repo root, which owns target frameworks, language version,
   nullable, the warning policy, the deterministic-build flags and all NuGet package metadata.
 - A hand-written directory outside the generated tree.
@@ -76,9 +79,9 @@ Two related facts a reader of this file needs.
 
 - The `.openapi-generator-ignore` committed at the repo root is a record of what
   `openapiGeneratorIgnoreList` in `generator/gen-config.yaml` produced, never an input. Generation
-  stages only `spec/openapi.generated.json` and `generator/gen-config.yaml` into a fresh root, so
-  the generator never reads the committed file and a hand edit to it is discarded on the next run.
-  Edit the config key instead.
+  stages only `spec/openapi.generated.json`, `generator/gen-config.yaml` and the corrected api
+  template into a fresh root, so the generator never reads the committed file and a hand edit to it
+  is discarded on the next run. Edit the config key instead.
 - `useSourceGeneration` is left at its generator default of `false`. The reason is recorded in
   `generator/gen-config.yaml`.
 

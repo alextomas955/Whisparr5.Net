@@ -961,10 +961,12 @@ namespace Whisparr5.Net.Api
                     System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
 
                     if (movieId.IsSet)
-                        parseQueryStringLocalVar["movieId"] = ClientUtils.ParameterToString(movieId.Value);
+                        foreach (var valueLocalVar in movieId.Value)
+                            parseQueryStringLocalVar.Add("movieId", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (movieFileIds.IsSet)
-                        parseQueryStringLocalVar["movieFileIds"] = ClientUtils.ParameterToString(movieFileIds.Value);
+                        foreach (var valueLocalVar in movieFileIds.Value)
+                            parseQueryStringLocalVar.Add("movieFileIds", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (unmapped.IsSet)
                         parseQueryStringLocalVar["unmapped"] = ClientUtils.ParameterToString(unmapped.Value);

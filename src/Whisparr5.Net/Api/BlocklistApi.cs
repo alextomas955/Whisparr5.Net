@@ -901,13 +901,16 @@ namespace Whisparr5.Net.Api
                         parseQueryStringLocalVar["sortDirection"] = ClientUtils.ParameterToString(sortDirection.Value);
 
                     if (movieTitle.IsSet)
-                        parseQueryStringLocalVar["movieTitle"] = ClientUtils.ParameterToString(movieTitle.Value);
+                        foreach (var valueLocalVar in movieTitle.Value)
+                            parseQueryStringLocalVar.Add("movieTitle", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (movieTitleOp.IsSet)
-                        parseQueryStringLocalVar["movieTitleOp"] = ClientUtils.ParameterToString(movieTitleOp.Value);
+                        foreach (var valueLocalVar in movieTitleOp.Value)
+                            parseQueryStringLocalVar.Add("movieTitleOp", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (protocols.IsSet)
-                        parseQueryStringLocalVar["protocols"] = ClientUtils.ParameterToString(protocols.Value);
+                        foreach (var valueLocalVar in protocols.Value)
+                            parseQueryStringLocalVar.Add("protocols", ClientUtils.ParameterToString(valueLocalVar));
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 

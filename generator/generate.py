@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Regenerate the Whisparr5.Net client tree from the committed spec, using the pinned generator.
 
-Stages the two inputs into a temporary root, runs the pinned generator image against it, gates the
-staged tree, then deletes the five generated subdirectories and copies the new ones back. The
-generator never prunes, so the delete is the pruner.
+Stages the two inputs into a temporary root with a corrected copy of the generator's api template,
+runs the pinned generator image against it, gates the staged tree, then deletes the five generated
+subdirectories and copies the new ones back. The generator never prunes, so the delete is the
+pruner.
 
 Generation never bind-mounts the repository. It stages the two inputs under the system temp
 directory and mounts that instead, for two reasons. The generator writes into the root it is given
@@ -42,7 +43,43 @@ GENERATED_SUBDIRS = ("Api", "Client", "Extensions", "Logging", "Model")
 SPEC_DRIVEN_SUBDIRS = ("Model", "Api")
 # The generator emits one extra file into Api/ that belongs to no tag: the shared IApi marker.
 UNTAGGED_API_FILES = frozenset({"IApi.cs"})
+# Where the generator looks for the generichost api template, under both its own template tree and the
+# templateDir that generator/gen-config.yaml names.
+API_TEMPLATE = os.path.join("libraries", "generichost", "api.mustache")
 HTTP_METHODS = ("get", "put", "post", "delete", "options", "head", "patch", "trace")
+
+
+def repeat_list_parameters(template):
+    """Correct the api template so a list in the query repeats its name, once per value.
+
+    The generichost template joins every list with commas, whatever the spec declares. Whisparr
+    declares its lists with the OpenAPI default, form with explode, and answers 400 to the joined
+    form. isCollectionFormatMulti is the generator's own flag for a parameter declared that way.
+    """
+    # The required and the optional parameters are written by separate lines of the template.
+    for value in ("{{paramName}}", "{{paramName}}.Value"):
+        line = ('parseQueryStringLocalVar["{{baseName}}"] = ClientUtils.ParameterToString('
+                + value + ");\n")
+        if template.count(line) != 1:
+            die(
+                "ERROR: REFUSED - expected this line once in the generator's {} and found it {} "
+                "time(s). The repository was not touched.".format(API_TEMPLATE, template.count(line)),
+                "    " + line.strip(),
+                "  Read how the template now writes a list in the query. Drop this correction if it "
+                "repeats the name, and update it if it does not.",
+            )
+        start = template.index(line)
+        indent = template[template.rindex("\n", 0, start) + 1:start]
+        template = template.replace(indent + line, "".join(indent + text for text in (
+            "{{#isCollectionFormatMulti}}\n",
+            "foreach (var valueLocalVar in " + value + ")\n",
+            '    parseQueryStringLocalVar.Add("{{baseName}}", ClientUtils.ParameterToString(valueLocalVar));\n',
+            "{{/isCollectionFormatMulti}}\n",
+            "{{^isCollectionFormatMulti}}\n",
+            line,
+            "{{/isCollectionFormatMulti}}\n",
+        )))
+    return template
 
 
 def expected_from_spec(spec_path):
@@ -102,8 +139,8 @@ def main():
         shutil.copy2(os.path.join(REPO_ROOT, "spec", "openapi.generated.json"), os.path.join(stage, "spec"))
         shutil.copy2(os.path.join(REPO_ROOT, "generator", "gen-config.yaml"), os.path.join(stage, "generator"))
 
-        # --- 2. Run the pinned image, then gate the staged tree before anything committed is
-        # deleted ---
+        # --- 2. Correct the api template, run the pinned image, then gate the staged tree before
+        # anything committed is deleted ---
         # The image runs as uid 0. On a Linux runner that makes every directory it creates inside
         # the bind mount root-owned, and the cleanup below then cannot unlink under them. Windows
         # bind mounts carry no POSIX ownership, so the flag is added only where it means something.
@@ -112,16 +149,29 @@ def main():
         # codec. On a Windows console that is cp1252, and this image emits bytes it cannot
         # decode: the reader thread dies and the failure branch below then has no output to
         # print.
-        run = subprocess.run(
-            ["docker", "run", "--rm"] + user_args + ["-v", stage + ":/local", image,
-             "generate", "-c", "/local/generator/gen-config.yaml"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-        )
-        if run.returncode != 0:
-            print((run.stdout or "") + (run.stderr or ""))
-            print("ERROR: REFUSED - the generator exited {} for {}. Nothing in {} was touched.".format(
-                run.returncode, image, pkg_dir))
-            sys.exit(run.returncode)
+        def run_generator(*command):
+            run = subprocess.run(
+                ["docker", "run", "--rm"] + user_args + ["-v", stage + ":/local", image] + list(command),
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+            )
+            if run.returncode != 0:
+                print((run.stdout or "") + (run.stderr or ""))
+                print("ERROR: REFUSED - the generator exited {} for {}. Nothing in {} was touched.".format(
+                    run.returncode, image, pkg_dir))
+                sys.exit(run.returncode)
+
+        # The template comes out of the pinned image on every run, so there is no copy in this
+        # repository to fall behind it. Only the corrected file is put in templateDir. The generator
+        # reads every other template from inside the image.
+        run_generator("author", "template", "-g", "csharp", "--library", "generichost",
+                      "-o", "/local/image-templates")
+        with open(os.path.join(stage, "image-templates", API_TEMPLATE), encoding="utf-8", newline="") as handle:
+            template = repeat_list_parameters(handle.read())
+        os.makedirs(os.path.dirname(os.path.join(stage, "templates", API_TEMPLATE)))
+        with open(os.path.join(stage, "templates", API_TEMPLATE), "w", encoding="utf-8", newline="") as handle:
+            handle.write(template)
+
+        run_generator("generate", "-c", "/local/generator/gen-config.yaml")
         staged_cs = generated_cs_files(stage_pkg_dir)
         # A subdirectory the generator did not emit at all is invisible to the count, because
         # generated_cs_files walks a missing one as empty. Step 4 would then fail partway through the

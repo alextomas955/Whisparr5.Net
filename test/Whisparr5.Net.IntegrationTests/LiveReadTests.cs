@@ -200,6 +200,35 @@ namespace Whisparr5.Net.IntegrationTests
         }
 
         /// <summary>
+        /// Whisparr accepts more than one value for a list in the query.
+        /// </summary>
+        /// <remarks>
+        /// It answers 400 when the values arrive comma-separated under one name, so a success here
+        /// is what shows the client sends them the way the server reads them.
+        /// </remarks>
+        [SkippableFact]
+        public async Task Two_values_in_a_list_query_parameter_are_accepted()
+        {
+            Skip.If(fixture.SkipReason is not null, fixture.SkipReason);
+
+            await using ServiceProvider provider = BuildProvider();
+
+            (await provider
+                .GetRequiredService<IHistoryApi>()
+                .GetHistoryAsync(
+                    page: 1,
+                    pageSize: 1,
+                    eventType: new List<int> { 3, 4 },
+                    movieTitle: new List<string> { "One, Two", "Three & Four" }))
+                .EnsureSuccess();
+
+            (await provider
+                .GetRequiredService<IQueueApi>()
+                .GetQueueAsync(status: new List<QueueStatus> { QueueStatus.Queued, QueueStatus.Paused }))
+                .EnsureSuccess();
+        }
+
+        /// <summary>
         /// Builds a provider pointed at the container this run started.
         /// </summary>
         /// <returns>A provider the caller owns and disposes.</returns>

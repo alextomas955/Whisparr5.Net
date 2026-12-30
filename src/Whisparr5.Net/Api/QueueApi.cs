@@ -996,22 +996,27 @@ namespace Whisparr5.Net.Api
                         parseQueryStringLocalVar["includeMovie"] = ClientUtils.ParameterToString(includeMovie.Value);
 
                     if (movieTitle.IsSet)
-                        parseQueryStringLocalVar["movieTitle"] = ClientUtils.ParameterToString(movieTitle.Value);
+                        foreach (var valueLocalVar in movieTitle.Value)
+                            parseQueryStringLocalVar.Add("movieTitle", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (movieTitleOp.IsSet)
-                        parseQueryStringLocalVar["movieTitleOp"] = ClientUtils.ParameterToString(movieTitleOp.Value);
+                        foreach (var valueLocalVar in movieTitleOp.Value)
+                            parseQueryStringLocalVar.Add("movieTitleOp", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (protocol.IsSet)
                         parseQueryStringLocalVar["protocol"] = ClientUtils.ParameterToString(protocol.Value);
 
                     if (languages.IsSet)
-                        parseQueryStringLocalVar["languages"] = ClientUtils.ParameterToString(languages.Value);
+                        foreach (var valueLocalVar in languages.Value)
+                            parseQueryStringLocalVar.Add("languages", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (quality.IsSet)
-                        parseQueryStringLocalVar["quality"] = ClientUtils.ParameterToString(quality.Value);
+                        foreach (var valueLocalVar in quality.Value)
+                            parseQueryStringLocalVar.Add("quality", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (status.IsSet)
-                        parseQueryStringLocalVar["status"] = ClientUtils.ParameterToString(status.Value);
+                        foreach (var valueLocalVar in status.Value)
+                            parseQueryStringLocalVar.Add("status", ClientUtils.ParameterToString(valueLocalVar));
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 

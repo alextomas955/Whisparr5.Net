@@ -3,6 +3,18 @@
 Every release of Whisparr5.Net is recorded here, newest first. The stability policy the version
 numbers refer to is at the bottom of this file and does not move.
 
+## 0.4.0
+
+Fixed:
+
+- A list with two or more values in the query now works. The client joined the values with commas
+  under one name, and Whisparr answered 400. It now repeats the name for each value, as in
+  `eventType=3&eventType=4`. This covers every list parameter on `blocklist`, `history`,
+  `manualimport`, `moviefile`, `queue`, `rename`, `statistics`, `wanted/cutoff` and
+  `wanted/missing`.
+- An empty list is now left out of the query. It was sent as a name with no value, which Whisparr
+  refuses for a list of numbers or enum values.
+
 ## 0.3.0
 
 Regenerated against Whisparr 5.0.0.531 (`v5.0.0-develop.531`).

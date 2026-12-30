@@ -271,7 +271,8 @@ namespace Whisparr5.Net.Api
                     System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
 
                     if (movieId.IsSet)
-                        parseQueryStringLocalVar["movieId"] = ClientUtils.ParameterToString(movieId.Value);
+                        foreach (var valueLocalVar in movieId.Value)
+                            parseQueryStringLocalVar.Add("movieId", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (performerForeignId.IsSet)
                         parseQueryStringLocalVar["performerForeignId"] = ClientUtils.ParameterToString(performerForeignId.Value);
