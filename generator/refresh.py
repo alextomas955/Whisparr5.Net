@@ -2,12 +2,12 @@
 """Move this SDK to a new Whisparr version, or re-verify the pinned one.
 
 Runs the whole pipeline in order, stops at the first failure, and names the step that failed and
-what to do about it. With no arguments it re-verifies the digest spec/PROVENANCE.json records: every gate is
-exercised and nothing changes but the capturedAt wall clock in spec/PROVENANCE.json.
+what to do about it. With no arguments it re-verifies the digest spec/PROVENANCE.json records: every
+gate is exercised and no committed file changes.
 
 --image-digest is forwarded to capture_spec.py only when supplied, and capture_spec.py otherwise
-reads the recorded digest itself. Each step runs as its own process, so
-a child that fails arrives here as an exit code rather than as a traceback.
+reads the recorded digest itself. Each step runs as its own process, so a child that fails arrives
+here as an exit code rather than as a traceback.
 
     python generator/refresh.py --image-digest sha256:0123abcd...
     # Move to a new Whisparr image. Omit --image-digest to re-verify the pinned one.
@@ -22,35 +22,10 @@ from _common import REPO_ROOT
 
 GEN_DIR = os.path.dirname(os.path.abspath(__file__))
 SOLUTION = os.path.join(REPO_ROOT, "Whisparr5.Net.slnx")
-PROJECT = os.path.join(REPO_ROOT, "src", "Whisparr5.Net", "Whisparr5.Net.csproj")
-FINDING_MARKER = "has the following vulnerable packages"
 
 
 def script(name, *extra):
     return [sys.executable, os.path.join(GEN_DIR, name)] + list(extra)
-
-
-def package_audit():
-    """The verdict is read from the transcript text and never from the exit code.
-
-    Against a probe referencing System.Text.RegularExpressions 4.3.0 this command printed a High
-    severity advisory and exited 0, so a gate on the exit code passes a finding. --include-transitive covers both frameworks in one pass. The continuous gate is
-    Directory.Build.props, where NuGetAudit plus TreatWarningsAsErrors turns NU1901 through NU1904
-    into restore errors; this is the point-in-time confirmation of it.
-    """
-    result = subprocess.run(
-        ["dotnet", "list", PROJECT, "package", "--vulnerable", "--include-transitive"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
-    transcript = (result.stdout or "") + (result.stderr or "")
-    # An exact substring, which is what this verbatim marker needs. A looser match on the word
-    # vulnerable is satisfied by the echoed command line itself.
-    if FINDING_MARKER in transcript:
-        print(transcript)
-        print("ERROR: the dependency closure carries a vulnerable package.")
-        return 1
-    print("  + no vulnerable packages reported across the transitive closure")
-    return 0
 
 
 def main():
@@ -61,33 +36,22 @@ def main():
 
     capture_args = ["--image-digest", args.image_digest] if args.image_digest.strip() else []
 
-    # dotnet localizes its output, so on a non-English runner the marker above would miss and a
-    # vulnerable closure would read as clean. Set for this process and its children only.
-    os.environ["DOTNET_CLI_UI_LANGUAGE"] = "en"
-
     # Each step is what to run and the one thing a reader needs to know when it refuses.
     steps = [
         ("capture-spec", script("capture_spec.py", *capture_args),
          "The capture failed, or the identity assertion refused what came back. Check that the "
          "digest names a Whisparr 5 image and that Docker can pull and boot it. Nothing "
          "downstream ran."),
-        ("preprocess-spec", script("preprocess_spec.py"),
-         "Most often this is an assertion on the operationIds Whisparr assigns: one missing, two "
-         "operations sharing a name, or a name that is not a C# identifier. The message names "
-         "which. All three are defects to report upstream rather than to patch here. The committed "
-         "spec was not replaced."),
         ("generate", script("generate.py"),
-         "Generation refused or the generator container failed. Its own message says whether the "
-         "generated tree was left touched or untouched; read that before re-running."),
+         "A refusal over operationIds is a defect to report upstream rather than to patch here: one "
+         "is missing, two operations share one, or one is not a C# identifier. A refusal over the "
+         "api template means the generator image changed."),
         ("build", ["dotnet", "build", SOLUTION, "-c", "Release", "--nologo"],
          "The regenerated surface does not compile on both target frameworks. "
          "Directory.Build.props treats warnings as errors, so a new warning stops here too. A build "
-         "that passes here is also what proves the derivation delivered one method per operation. "
-         "Fix it in the spec pre-processing or in the hand-written layer, never inside "
-         "src/Whisparr5.Net/."),
-        ("package-audit", package_audit,
-         "A finding is a finding to report, never a dependency to remove on reflex. All three "
-         "shipped packages are required. The transcript above names the package and its advisory."),
+         "that passes here is also what proves no generated file is missing. An NU19xx error is a "
+         "vulnerable package, direct or transitive. Fix a compile error in generate.py or in the "
+         "hand-written layer, never inside src/Whisparr5.Net/."),
     ]
 
     source = args.image_digest if capture_args else "the digest spec/PROVENANCE.json records"
@@ -96,7 +60,7 @@ def main():
     for name, action, remedy in steps:
         print("==> " + name)
         sys.stdout.flush()
-        code = action() if callable(action) else subprocess.run(action).returncode
+        code = subprocess.run(action).returncode
         if code != 0:
             print("ERROR: refresh stopped at {}, which exited {}.".format(name, code))
             print("  " + remedy)

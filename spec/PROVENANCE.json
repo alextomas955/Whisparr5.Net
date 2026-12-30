@@ -1,14 +1,6 @@
 {
-  "capturedAt": "2026-12-30T13:42:52.223702Z",
-  "capturedFrom": "http://localhost:6969/docs/v5/openapi.json",
   "image": "ghcr.io/whisparr/whisparr@sha256:31b21f8c153362b9c619a440c89496b5815908e1a4d531be3e16bb99bf88fd50",
   "whisparrVersion": "5.0.0.582",
   "whisparrBranch": "develop",
-  "whisparrBuildTime": "2026-12-30T07:19:14Z",
-  "whisparrPackageVersion": "5.0.0-develop.582",
-  "specEndpoint": "/docs/v5/openapi.json",
-  "specSha256": "a1a11acda10faabc8437c1bfb37d999ae3f2a2adcf9b3471ebd3be0a9687d137",
-  "specBytes": 487260,
-  "specOpenApiVersion": "3.0.4",
-  "generatedSpecSha256": "49b23569bac7afc3b632c71a18171708a47a2030007e06f4656d14fd74ce6989"
+  "whisparrPackageVersion": "5.0.0-develop.582"
 }

@@ -105,9 +105,9 @@ namespace Whisparr5.Net
         /// The status was not a success, or the body was empty.
         /// </exception>
         /// <remarks>
-        /// Six operations declare a string body: system/routes, the two log file routes, the
-        /// calendar feed, mediacover and localization. What they send is the text itself and not a
-        /// JSON string literal, so the generated accessor raises on the first character.
+        /// The operations that declare a string body, such as system/routes and the two log file
+        /// routes, send the text itself and not a JSON string literal, so the generated accessor
+        /// raises on the first character.
         /// RawContent is the value, and this returns it. Being a non-generic overload it wins
         /// resolution against the IOk one above, so a caller writes the same call as anywhere else.
         /// </remarks>

@@ -144,8 +144,8 @@ When it happens:
   major component once the major version reaches 1.
 - The changelog entry names the rule that produced the renames and gives worked examples. It does
   not reproduce the full list, because the list is derivable: method names are the specification's
-  operation identifiers, and both the old and the new `spec/openapi.generated.json` are committed,
-  so a diff between the two tags is the complete mapping. A refresh is never summarised as a
+  operation identifiers, and both the old and the new `spec/openapi.raw.json` are committed, so a
+  diff between the two tags is the complete mapping. A refresh is never summarised as a
   version bump alone.
 
 ### How you find out

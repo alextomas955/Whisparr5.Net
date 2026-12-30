@@ -34,8 +34,8 @@ import zipfile
 PACKAGE_ID = "Whisparr5.Net"
 REPOSITORY_URL = "https://github.com/alextomas955/Whisparr5.Net"
 DOCUMENTATION_ENTRIES = ("lib/net8.0/Whisparr5.Net.xml", "lib/net10.0/Whisparr5.Net.xml")
-# Each documentation file currently declares 9,408 members. A sentinel against a stub, not an
-# equality, so an ordinary change to the library does not trip it.
+# A floor against a stub documentation file, far below the real count, so an ordinary change to the
+# library does not trip it.
 MIN_MEMBERS = 1000
 
 

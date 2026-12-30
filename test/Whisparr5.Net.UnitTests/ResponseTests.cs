@@ -84,7 +84,7 @@ namespace Whisparr5.Net.UnitTests
 
         /// <summary>
         /// A one-element performer list body, taken member by member from
-        /// components.schemas.PerformerResource in spec/openapi.generated.json, with the nested
+        /// components.schemas.PerformerResource in spec/openapi.raw.json, with the nested
         /// cover taken from components.schemas.MediaCover.
         /// </summary>
         /// <remarks>

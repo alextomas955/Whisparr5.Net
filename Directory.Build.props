@@ -1,6 +1,6 @@
 <Project>
 
-  <!-- Compilation. Owned here because the library csproj is generator output. -->
+  <!-- Compilation, for the library and both test projects. -->
   <PropertyGroup>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <Nullable>enable</Nullable>
@@ -22,48 +22,15 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
-  <!-- SourceLink reads origin, the only remote a clone is guaranteed to have.
-
-       The problem this solves: origin here is the git@github.com-alex SSH alias, and the SDK
-       does not recognise that host, so it emits no source map at all and ships a dead .snupkg,
-       silently and with no warning. Pointing GitRepositoryRemoteName at a hand-added canonical
-       remote fixed it only on the one machine where someone typed git remote add by hand; every
-       clone, including the owner's second machine and CI, has only origin and got two fallback
-       warnings per project per build.
-
-       Registering the alias as a GitHub host is repo-tracked, so it works in every clone.
-       Measured in Whisparr3.Net on SDK 10.0.400, packing this props file with each remote in turn as the only
-       remote:
-         origin https://github.com/...            0 warnings, source map to raw.githubusercontent.com
-         origin git@github.com-alex:...           0 warnings, source map to raw.githubusercontent.com
-       Without the mapping the second case emits no .sourcelink.json and writes
-       url="ssh://git@github.com-alex/..." into the nuspec. -->
+  <!-- origin here is the git@github.com-alex SSH alias. SourceLink does not recognise that host, and
+       without this line it ships a .snupkg with no source map and no warning. -->
   <ItemGroup>
     <SourceLinkGitHubHost Include="github.com-alex" ContentUrl="https://raw.githubusercontent.com" />
   </ItemGroup>
 
-  <!-- NuGet package metadata.
-
-       RepositoryUrl and RepositoryType are set here rather than left to SourceLink.
-
-       The problem this solves: SourceLink derives the nuspec repository url from origin, and
-       origin here is the git@github.com-alex SSH alias, so it wrote
-       url="https://github.com-alex/alextomas955/Whisparr5.Net.git" into the package. That host
-       does not resolve. The SourceLinkGitHubHost mapping above fixes the source map and does not
-       touch this value, and the defect was invisible from this file because it only appears in
-       the produced nuspec. Setting the two properties was held off because the library csproj
-       warns that a RepositoryUrl/RepositoryType pair overrides the SDK's built-in SourceLink and
-       ships a .snupkg with no commit SHA. That warning was made about the generator's own csproj
-       and was never measured for this file, so it was measured before it was acted on.
-
-       Measured in Whisparr3.Net, which this repo was copied from, on SDK 10.0.400, packing this
-       props file with and without the two properties, at its commit ed94b04. Both packs emitted 0 warnings and both .snupkg files carried both PDBs.
-         property pair absent   nuspec url https://github.com-alex/alextomas955/Whisparr5.Net.git
-                                nuspec commit ed94b048, source map to raw.githubusercontent.com
-         property pair present  nuspec url https://github.com/alextomas955/Whisparr5.Net
-                                nuspec commit ed94b048, source map to raw.githubusercontent.com
-       The commit attribute, the source map and the commit-pinned url embedded in both shipped
-       PDBs are byte-identical across the two packs, so the warning does not apply here. -->
+  <!-- NuGet package metadata. RepositoryUrl and RepositoryType are set here because SourceLink would
+       derive the url from origin and write a github.com-alex host that does not resolve.
+       scripts/assert_package.py checks the result. -->
   <PropertyGroup>
     <PackageId>Whisparr5.Net</PackageId>
     <Version>0.4.0</Version>
