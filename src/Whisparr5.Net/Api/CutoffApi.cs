@@ -354,19 +354,24 @@ namespace Whisparr5.Net.Api
                         parseQueryStringLocalVar["monitored"] = ClientUtils.ParameterToString(monitored.Value);
 
                     if (movieTitle.IsSet)
-                        parseQueryStringLocalVar["movieTitle"] = ClientUtils.ParameterToString(movieTitle.Value);
+                        foreach (var valueLocalVar in movieTitle.Value)
+                            parseQueryStringLocalVar.Add("movieTitle", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (movieTitleOp.IsSet)
-                        parseQueryStringLocalVar["movieTitleOp"] = ClientUtils.ParameterToString(movieTitleOp.Value);
+                        foreach (var valueLocalVar in movieTitleOp.Value)
+                            parseQueryStringLocalVar.Add("movieTitleOp", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (qualityProfileIds.IsSet)
-                        parseQueryStringLocalVar["qualityProfileIds"] = ClientUtils.ParameterToString(qualityProfileIds.Value);
+                        foreach (var valueLocalVar in qualityProfileIds.Value)
+                            parseQueryStringLocalVar.Add("qualityProfileIds", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (movieTags.IsSet)
-                        parseQueryStringLocalVar["movieTags"] = ClientUtils.ParameterToString(movieTags.Value);
+                        foreach (var valueLocalVar in movieTags.Value)
+                            parseQueryStringLocalVar.Add("movieTags", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (quality.IsSet)
-                        parseQueryStringLocalVar["quality"] = ClientUtils.ParameterToString(quality.Value);
+                        foreach (var valueLocalVar in quality.Value)
+                            parseQueryStringLocalVar.Add("quality", ClientUtils.ParameterToString(valueLocalVar));
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 

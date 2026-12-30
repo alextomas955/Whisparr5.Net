@@ -6,10 +6,9 @@ defect in the archive is permanent and the only place to catch one is before the
 
 Two claims are asserted, and both are about facts no source file shows.
 
-The nuspec repository url must name a host a stranger can resolve. This repository shipped a
-package whose url read `https://github.com-alex/...`, an SSH account alias that resolves only on
-the machine that defined it. That value is derived by SourceLink at pack time and appears nowhere
-but in the produced nuspec.
+The nuspec repository url must be the public one. SourceLink derives it from the git remote at pack
+time unless the props set it, and a remote can use a host that resolves on one machine only. The
+value appears nowhere but in the produced nuspec.
 
 Both target frameworks must carry a documentation file that parses and declares members. XML
 comments are the API reference a consumer reads on hover, and a documentation file can be present,
@@ -34,8 +33,8 @@ import zipfile
 PACKAGE_ID = "Whisparr5.Net"
 REPOSITORY_URL = "https://github.com/alextomas955/Whisparr5.Net"
 DOCUMENTATION_ENTRIES = ("lib/net8.0/Whisparr5.Net.xml", "lib/net10.0/Whisparr5.Net.xml")
-# Each documentation file currently declares 9,408 members. A sentinel against a stub, not an
-# equality, so an ordinary change to the library does not trip it.
+# A floor against a stub documentation file, far below the real count, so an ordinary change to the
+# library does not trip it.
 MIN_MEMBERS = 1000
 
 

@@ -1,9 +1,8 @@
 # Whisparr5.Net
 
-C# SDK for Whisparr 5, generated from Whisparr's own OpenAPI spec. The repo lives at
-`i:\cove-dev\Whisparr5.Net\` alongside `Whisparr3.Net\`, `cove\` and `extensions\`.
-`Whisparr3.Net` is the template this repo was copied from, and the two pipelines are the same
-apart from the image, the endpoints and the identity check.
+C# SDK for Whisparr 5, generated from Whisparr's own OpenAPI spec.
+
+Instructions that hold on one machine only go in `CLAUDE.local.md`, which git ignores.
 
 ## Upstream
 
@@ -23,8 +22,8 @@ Two things make the wrong source look right, and neither is evidence.
   `spec/openapi.raw.json` reads `https://github.com/Whisparr/Whisparr/blob/develop/LICENSE`. That
   string is hardcoded in `src/NzbDrone.Host/Startup.cs` upstream and is not a pointer to follow.
 
-`spec/PROVENANCE.json` is what settles which commit a question is about. It records the version,
-the branch and the build time of the image the spec was captured from. Its `whisparrPackageVersion`
+`spec/PROVENANCE.json` is what settles which commit a question is about. It records the image the
+spec was captured from, with its version and branch. Its `whisparrPackageVersion`
 with a `v` in front is the tag of that build in `Whisparr/whisparr-next`.
 
 ## How Whisparr 5 produces its spec
@@ -41,9 +40,7 @@ not. Nothing in the repository holds a static copy of the spec, so the capture b
 
 ## Writing style
 
-The environment instructions at `i:\cove-dev\.claude\CLAUDE.md` are authoritative and are not
-restated here. The two rules broken most often: plain dash, never an em dash, and one idea per
-sentence.
+Write plainly, with one idea per sentence. Use a plain dash, never an em dash.
 
 ## Generated vs hand-written
 
@@ -52,7 +49,11 @@ and every edit inside it is destroyed on the next regeneration.
 
 Customisation goes to one of three places instead:
 
-- Spec pre-processing, before the generator runs.
+- `generator/generate.py`, which corrects the generator's input before it runs. `prepare_spec`
+  narrows the security requirement to the header. `repeat_list_parameters` edits the api template
+  taken from the pinned image, so a list in the query repeats its name. It stops the run when the
+  lines it replaces are not there. Both work around defects in the generator, and each names the
+  upstream issue that would make it unnecessary.
 - `Directory.Build.props` at the repo root, which owns target frameworks, language version,
   nullable, the warning policy, the deterministic-build flags and all NuGet package metadata.
 - A hand-written directory outside the generated tree.
@@ -76,25 +77,24 @@ Two related facts a reader of this file needs.
 
 - The `.openapi-generator-ignore` committed at the repo root is a record of what
   `openapiGeneratorIgnoreList` in `generator/gen-config.yaml` produced, never an input. Generation
-  stages only `spec/openapi.generated.json` and `generator/gen-config.yaml` into a fresh root, so
-  the generator never reads the committed file and a hand edit to it is discarded on the next run.
-  Edit the config key instead.
+  stages only the corrected spec, `generator/gen-config.yaml` and the corrected api template into a
+  fresh root, so the generator never reads the committed file and a hand edit to it
+  is discarded on the next run. Edit the config key instead.
 - `useSourceGeneration` is left at its generator default of `false`. The reason is recorded in
   `generator/gen-config.yaml`.
 
 ## Regenerating
 
 `generator/refresh.py` runs the whole pipeline and stops at the first failure, naming the step and
-what to do about it: capture, preprocess, generate, build, package audit. It needs Docker, Python 3
-and both .NET SDKs.
+what to do about it: capture, generate, build. It needs Docker, Python 3 and both .NET SDKs. A
+fresh restore fails on a package with a known vulnerability, direct or transitive.
 
 ```
 python generator/refresh.py
 ```
 
-With no arguments it re-verifies the digest `spec/PROVENANCE.json` records, and nothing changes
-but the `capturedAt` wall clock in that file. To move to a new Whisparr, resolve
-the moving tag to a digest and pass it:
+With no arguments it re-verifies the digest `spec/PROVENANCE.json` records, and no committed file
+changes. To move to a new Whisparr, resolve the moving tag to a digest and pass it:
 
 ```
 docker buildx imagetools inspect ghcr.io/whisparr/whisparr:v5-develop --format "{{.Manifest.Digest}}"
@@ -110,9 +110,9 @@ once, before committing: it compares the working tree with the last commit.
 points at and stops if the specification matches the committed one or an open refresh pull request.
 Otherwise it opens a pull request and starts the checks on it. It never merges and never tags.
 
-Generation alone is `python generator/generate.py`. It stages the committed spec and
-`gen-config.yaml` into a temp root, runs the pinned generator image there, gates the output against
-the spec, then deletes the five generated subdirectories and copies the new ones back. It never
+Generation alone is `python generator/generate.py`. It stages its inputs into a temp root, runs the
+pinned generator image there, then deletes the five generated subdirectories and copies the new ones
+back. The build is what shows that no generated file is missing. It never
 bind-mounts the repository: the generator does not prune, and a repository on a mapped drive is not
 always bind-mountable, which Docker reports as an empty mount and exit 0.
 
@@ -130,8 +130,6 @@ untracked path, so a run that emitted a new file would pass an unstaged comparis
 
 ## Build and packaging
 
-Traps that a reader copying the sibling `extensions\` repo would walk into.
-
 - A test or sample project needs three things in its csproj, and the first two were each found by
   a measured failure rather than by reading.
   - `<IsPackable>false</IsPackable>`. `PackageId` is set in `Directory.Build.props` and therefore
@@ -143,9 +141,8 @@ Traps that a reader copying the sibling `extensions\` repo would walk into.
     `TargetFrameworks`, and a project that also sets the singular one builds green while the test
     runner reports `No test is available`. That is a silent zero-test pass. Omit the element and
     let the project cross-target.
-- Do not adopt central package management. `extensions\` has a `Directory.Packages.props`; this
-  repo must not. The generated csproj writes versioned `PackageReference` elements, and central
-  package management turns a versioned `PackageReference` into a hard `NU1008` error.
+- Do not adopt central package management. The library csproj carries versioned `PackageReference`
+  elements, and central package management turns each one into a hard `NU1008` error.
 
 ## Tests
 
@@ -165,29 +162,13 @@ load-bearing: it is what turns a broken `Compile` glob into a build error instea
 over a hand-written layer that was never compiled. Do not test through an intermediate abstraction
 and do not copy hand-written sources into a test project.
 
-## Planning
-
-Work on this repo plans in this repo's own `.planning\`.
-
 ## Secret hygiene
 
-No repo under `i:\cove-dev` currently has pre-commit secret scanning. The v1.2 gitleaks hook was
-displaced by lefthook and `core.hooksPath` is unset in every scope, so nothing scans a commit here.
-
-This repo relies on `.gitignore` plus discipline. The tracked `.gitignore` covers `.planning/`,
-`.serena/`, `.claude/settings.local.json`, `*.nupkg`, `*.snupkg`, `*.env`, `.env*`,
-`**/config.local.*` and `**/*.secret.*`.
-
-Restoring scanning across the environment is tracked as `SEC-F1`. Until that lands, do not assume
-a commit is checked. Read what you are staging.
+Nothing scans a commit for secrets here. This repo relies on `.gitignore` and on reading what you
+stage. The tracked `.gitignore` covers `.planning/`, `.serena/`, `.claude/settings.local.json`,
+`CLAUDE.local.md`, `*.nupkg`, `*.snupkg`, `*.env`, `.env*`, `**/config.local.*` and `**/*.secret.*`.
 
 ## Commits
 
 - Conventional Commits.
-- Author is `alextomas955 <295956354+alextomas955@users.noreply.github.com>`, wired through the
-  `includeIf "gitdir:I:/cove-dev/"` include in `~/.gitconfig`. Verify it resolved with
-  `git log -1 --format='%an <%ae>'` rather than assuming.
 - No agent co-author trailer, no agent name, no planning content.
-- Push over `origin`, the `git@github.com-alex` SSH alias. HTTPS authenticates as the wrong
-  account on this machine. SourceLink reads `origin` and `Directory.Build.props` registers the
-  alias as a GitHub host, so a clone needs no extra remote.

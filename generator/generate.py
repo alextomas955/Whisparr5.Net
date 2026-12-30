@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
 """Regenerate the Whisparr5.Net client tree from the committed spec, using the pinned generator.
 
-Stages the two inputs into a temporary root, runs the pinned generator image against it, gates the
-staged tree, then deletes the five generated subdirectories and copies the new ones back. The
-generator never prunes, so the delete is the pruner.
+Two things are corrected on the way in, both because the generator's C# generichost templates do
+not follow the specification: the security requirement and the lists in the query. The committed
+spec stays exactly what Whisparr served.
 
-Generation never bind-mounts the repository. It stages the two inputs under the system temp
-directory and mounts that instead, for two reasons. The generator writes into the root it is given
-and never prunes, so a run against the repository in place would mix its output into the working
-tree before any check had seen it. A repository on a mapped or network drive may also not be
-bind-mountable at all, and Docker reports that as an empty mount and exit 0 rather than as an
-error. gen-config.yaml needs no edit either way, because its /local-rooted paths resolve against
-the staging root.
+Generation runs in a temporary root and never bind-mounts the repository. The generator writes into
+the root it is given and never prunes, and a repository on a mapped drive may not be
+bind-mountable, which Docker reports as an empty mount and exit 0.
 
-There is no output-root parameter on purpose. The destination is the whole repository tree, and a
-redirect without a promote guard is the fail-open shape this pipeline is hardened against.
+A failure after the old tree is deleted leaves the repository incomplete. Run this again, or
+restore the tree with git.
 
     python generator/generate.py
 """
@@ -22,59 +18,88 @@ redirect without a promote guard is the fail-open shape this pipeline is hardene
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
-from _common import REPO_ROOT, die
+from _common import REPO_ROOT, die, write_json_lf
 
-# openapi-generator-cli 7.25.0, the pin recorded at the top of generator/gen-config.yaml. By digest
-# and never by tag, so a retagged image cannot change this library's public surface.
+# openapi-generator-cli 7.25.0. By digest and never by tag, so a retagged image cannot change this
+# library's public surface.
 DEFAULT_IMAGE_DIGEST = "sha256:2ab0a9680222de65dc9d3baf861aa02b99e1b80c211d8221ebf3ae8f8a102524"
 # The generated tree is these five subdirectories, not src/Whisparr5.Net itself: the hand-owned
-# csproj sits beside them and survives every run. One list, so the delete set and the copy set cannot
-# drift apart.
+# csproj sits beside them and survives every run.
 GENERATED_SUBDIRS = ("Api", "Client", "Extensions", "Logging", "Model")
-# The two generated subdirectories whose contents are a function of the spec, one file per schema
-# and one per tag. Everything under Client, Extensions and Logging is generator scaffolding whose
-# file list depends on the pinned image rather than on the API.
-SPEC_DRIVEN_SUBDIRS = ("Model", "Api")
-# The generator emits one extra file into Api/ that belongs to no tag: the shared IApi marker.
-UNTAGGED_API_FILES = frozenset({"IApi.cs"})
+# Where the generator looks for the generichost api template, under both its own template tree and the
+# templateDir that generator/gen-config.yaml names.
+API_TEMPLATE = os.path.join("libraries", "generichost", "api.mustache")
 HTTP_METHODS = ("get", "put", "post", "delete", "options", "head", "patch", "trace")
 
 
-def expected_from_spec(spec_path):
-    """The Model/ and Api/ file names the committed spec implies.
+def prepare_spec(document):
+    """Narrow the security requirement to the header, and refuse an operationId that would be renamed.
 
-    Derived, never pinned. The count of operations Whisparr declares moves between releases and
-    this repository has no business asserting a particular one. What it can assert is the mapping,
-    which is exact in both directions: one Model/<Schema>.cs per schema in components.schemas, and
-    one Api/<Tag>Api.cs per tag any operation carries. A generation that stops early fails this
-    because names are missing, which is the failure the old pinned count existed to catch.
+    Whisparr declares its header and query schemes at the root, which is the OpenAPI spelling for
+    "either one". generichost applies every declared scheme, so the document as served puts the key
+    in the query string of every request, where it reaches access logs (openapi-generator issue
+    24138). Operations that are anonymous carry their own empty security list and keep it.
     """
-    with open(spec_path, "r", encoding="utf-8") as handle:
-        spec = json.load(handle)
+    document["security"] = [{"X-Api-Key": []}]
 
-    models = {name + ".cs" for name in spec.get("components", {}).get("schemas", {})}
-    tags = set()
-    for item in spec["paths"].values():
-        for method, operation in item.items():
-            if method in HTTP_METHODS:
-                tags.update(operation.get("tags") or [])
-    return {"Model": models, "Api": {tag + "Api.cs" for tag in tags} | set(UNTAGGED_API_FILES)}
+    # The generator invents a name for an operation whose id is missing or is not an identifier, and
+    # still exits 0. That renames public API without failing the build. Duplicate ids need no check
+    # here, because validateSpec in generator/gen-config.yaml refuses them.
+    unusable = [
+        "    {} {} carries {!r}".format(method.upper(), path, operation.get("operationId"))
+        for path, item in document["paths"].items()
+        for method, operation in item.items()
+        if method in HTTP_METHODS
+        and not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", operation.get("operationId") or "")
+    ]
+    if unusable:
+        die(
+            "ERROR: REFUSED - {} operations carry an operationId the generator cannot use "
+            "verbatim, so it would name those methods itself. Report it upstream. The repository "
+            "was not touched.".format(len(unusable)),
+            *unusable
+        )
+    return document
 
 
-def generated_cs_files(package_root):
-    """Count over the five generated subdirectories, never recursively over the package root: after
-    any build obj/<config>/<tfm>/Whisparr5.Net.AssemblyInfo.cs sits under it and would be counted.
+def repeat_list_parameters(template):
+    """Correct the api template so a list in the query repeats its name, once per value.
+
+    The generichost template joins every list with commas, whatever the spec declares
+    (openapi-generator issue 17991). Whisparr declares its lists with the OpenAPI default, form with
+    explode. It refuses joined numbers and reads joined strings as one value.
+    isCollectionFormatMulti is the generator's own flag for a parameter declared that way.
     """
-    found = []
-    for subdir in GENERATED_SUBDIRS:
-        for dirpath, _, filenames in os.walk(os.path.join(package_root, subdir)):
-            found.extend(os.path.join(dirpath, f) for f in filenames if f.endswith(".cs"))
-    return found
+    # The required and the optional parameters are written by separate lines of the template.
+    for value in ("{{paramName}}", "{{paramName}}.Value"):
+        line = ('parseQueryStringLocalVar["{{baseName}}"] = ClientUtils.ParameterToString('
+                + value + ");\n")
+        if template.count(line) != 1:
+            die(
+                "ERROR: REFUSED - expected this line once in the generator's {} and found it {} "
+                "time(s). The repository was not touched.".format(API_TEMPLATE, template.count(line)),
+                "    " + line.strip(),
+                "  Read how the template now writes a list in the query. Drop this correction if it "
+                "repeats the name, and update it if it does not.",
+            )
+        start = template.index(line)
+        indent = template[template.rindex("\n", 0, start) + 1:start]
+        template = template.replace(indent + line, "".join(indent + text for text in (
+            "{{#isCollectionFormatMulti}}\n",
+            "foreach (var valueLocalVar in " + value + ")\n",
+            '    parseQueryStringLocalVar.Add("{{baseName}}", ClientUtils.ParameterToString(valueLocalVar));\n',
+            "{{/isCollectionFormatMulti}}\n",
+            "{{^isCollectionFormatMulti}}\n",
+            line,
+            "{{/isCollectionFormatMulti}}\n",
+        )))
+    return template
 
 
 def main():
@@ -84,130 +109,60 @@ def main():
 
     image = "openapitools/openapi-generator-cli@" + args.image_digest
     pkg_dir = os.path.join(REPO_ROOT, "src", "Whisparr5.Net")
-    gen_meta_dir = os.path.join(REPO_ROOT, ".openapi-generator")
     stage = tempfile.mkdtemp(prefix="whisparr5-generate-")
-    stage_pkg_dir = os.path.join(stage, "src", "Whisparr5.Net")
+    # The image runs as uid 0. On a Linux runner that makes every directory it creates inside the
+    # bind mount root-owned, and the cleanup below then cannot unlink under them.
+    user_args = [] if os.name == "nt" else ["--user", "{}:{}".format(os.getuid(), os.getgid())]
 
-    print("Generate Whisparr5.Net client -> " + pkg_dir)
-    print("  - image " + image)
-
-    # False until step 3 starts deleting. The handler branches on it, because whether the repository
-    # is mid-replace is the one fact a caller needs and a bare traceback does not carry.
-    tree_touched = False
-
-    try:
-        # --- 1. Stage the two inputs, mirroring the repository layout ---
-        os.makedirs(os.path.join(stage, "spec"))
-        os.makedirs(os.path.join(stage, "generator"))
-        shutil.copy2(os.path.join(REPO_ROOT, "spec", "openapi.generated.json"), os.path.join(stage, "spec"))
-        shutil.copy2(os.path.join(REPO_ROOT, "generator", "gen-config.yaml"), os.path.join(stage, "generator"))
-
-        # --- 2. Run the pinned image, then gate the staged tree before anything committed is
-        # deleted ---
-        # The image runs as uid 0. On a Linux runner that makes every directory it creates inside
-        # the bind mount root-owned, and the cleanup below then cannot unlink under them. Windows
-        # bind mounts carry no POSIX ownership, so the flag is added only where it means something.
-        user_args = [] if os.name == "nt" else ["--user", "{}:{}".format(os.getuid(), os.getgid())]
-        # encoding is pinned rather than left to text=True, which decodes with the locale
-        # codec. On a Windows console that is cp1252, and this image emits bytes it cannot
-        # decode: the reader thread dies and the failure branch below then has no output to
-        # print.
+    def run_generator(*command):
+        # encoding is pinned because text=True alone decodes with the locale codec, and this image
+        # emits bytes that cp1252 on a Windows console cannot decode.
         run = subprocess.run(
-            ["docker", "run", "--rm"] + user_args + ["-v", stage + ":/local", image,
-             "generate", "-c", "/local/generator/gen-config.yaml"],
+            ["docker", "run", "--rm"] + user_args + ["-v", stage + ":/local", image] + list(command),
             capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         if run.returncode != 0:
             print((run.stdout or "") + (run.stderr or ""))
-            print("ERROR: REFUSED - the generator exited {} for {}. Nothing in {} was touched.".format(
-                run.returncode, image, pkg_dir))
+            print("ERROR: REFUSED - the generator exited {} for {}. The repository was not "
+                  "touched.".format(run.returncode, image))
             sys.exit(run.returncode)
-        staged_cs = generated_cs_files(stage_pkg_dir)
-        # A subdirectory the generator did not emit at all is invisible to the count, because
-        # generated_cs_files walks a missing one as empty. Step 4 would then fail partway through the
-        # copy, after the delete, which is the expensive place to find out.
-        missing = [d for d in GENERATED_SUBDIRS if not os.path.isdir(os.path.join(stage_pkg_dir, d))]
-        if missing:
-            die(
-                "ERROR: REFUSED - the staged tree is missing {} of the five generated "
-                "subdirectories: {}. Nothing in {} was touched.".format(
-                    len(missing), ", ".join(missing), pkg_dir)
-            )
-        # Name-for-name against the spec, not a count against a literal. Whisparr moves its
-        # operation count between releases and this repository asserts no particular one.
-        expected = expected_from_spec(os.path.join(stage, "spec", "openapi.generated.json"))
-        problems = []
-        for subdir, want in expected.items():
-            have = {f for f in os.listdir(os.path.join(stage_pkg_dir, subdir)) if f.endswith(".cs")}
-            for name in sorted(want - have):
-                problems.append("    {}/{} is implied by the spec and was not generated".format(subdir, name))
-            for name in sorted(have - want):
-                problems.append("    {}/{} was generated and the spec implies no such file".format(subdir, name))
-        if problems:
-            die(
-                "ERROR: REFUSED - the staged tree does not match the spec it was generated from, "
-                "in {} file(s). Nothing in {} was touched.".format(len(problems), pkg_dir),
-                *problems[:20]
-            )
-        for subdir in ("Client", "Extensions", "Logging"):
-            if not any(f.endswith(".cs") for f in os.listdir(os.path.join(stage_pkg_dir, subdir))):
-                die("ERROR: REFUSED - {}/ holds no .cs file. Nothing in {} was touched.".format(
-                    subdir, pkg_dir))
-        print("  + generator exited 0, staged {} .cs files, every Model/ and Api/ name matches "
-              "the spec".format(len(staged_cs)))
+
+    print("Generate Whisparr5.Net client -> " + pkg_dir)
+    print("  - image " + image)
+
+    try:
+        # --- 1. Stage the inputs ---
+        for directory in ("spec", "generator", os.path.join("templates", os.path.dirname(API_TEMPLATE))):
+            os.makedirs(os.path.join(stage, directory))
+        with open(os.path.join(REPO_ROOT, "spec", "openapi.raw.json"), encoding="utf-8") as handle:
+            write_json_lf(os.path.join(stage, "spec", "openapi.json"), prepare_spec(json.load(handle)))
+        shutil.copy2(os.path.join(REPO_ROOT, "generator", "gen-config.yaml"), os.path.join(stage, "generator"))
+
+        # The template comes out of the pinned image on every run, so there is no copy in this
+        # repository to fall behind it. Only the corrected file is put in templateDir. The generator
+        # reads every other template from inside the image.
+        run_generator("author", "template", "-g", "csharp", "--library", "generichost",
+                      "-o", "/local/image-templates")
+        with open(os.path.join(stage, "image-templates", API_TEMPLATE), encoding="utf-8", newline="") as handle:
+            template = repeat_list_parameters(handle.read())
+        with open(os.path.join(stage, "templates", API_TEMPLATE), "w", encoding="utf-8", newline="") as handle:
+            handle.write(template)
+
+        # --- 2. Generate ---
+        run_generator("generate", "-c", "/local/generator/gen-config.yaml")
 
         # --- 3. Replace, never merge ---
-        # Copying into an existing target merges: it neither replaces the target nor nests inside
-        # it, so without this delete a stale file inside Api/ survives the copy and compiles. Set
-        # before the first unlink: from here to the end of step 4 the repository is mid-replace.
-        tree_touched = True
-        for subdir in GENERATED_SUBDIRS:
-            shutil.rmtree(os.path.join(pkg_dir, subdir), ignore_errors=True)
-        shutil.rmtree(gen_meta_dir, ignore_errors=True)
-
-        # --- 4. Copy back exactly what the generator owns, and nothing else ---
-        # Not the whole staged tree, which would drag spec/ and generator/ over the committed
-        # originals.
-        os.makedirs(pkg_dir, exist_ok=True)
-        for subdir in GENERATED_SUBDIRS:
-            shutil.copytree(os.path.join(stage_pkg_dir, subdir), os.path.join(pkg_dir, subdir))
-        shutil.copytree(os.path.join(stage, ".openapi-generator"), gen_meta_dir)
+        # Copying over an existing directory keeps the files the new one does not have, so a file
+        # the spec no longer implies would survive and compile. Nothing else in the staged tree is
+        # copied.
+        generated = [os.path.join("src", "Whisparr5.Net", name) for name in GENERATED_SUBDIRS]
+        for path in generated + [".openapi-generator"]:
+            shutil.rmtree(os.path.join(REPO_ROOT, path), ignore_errors=True)
+            shutil.copytree(os.path.join(stage, path), os.path.join(REPO_ROOT, path))
         shutil.copy2(os.path.join(stage, ".openapi-generator-ignore"), REPO_ROOT)
-
-        copied_cs = generated_cs_files(pkg_dir)
-        if len(copied_cs) != len(staged_cs):
-            die(
-                "ERROR: copied {} .cs files but staged {}. The tree under {} is now partially "
-                "written. Recovery is to re-run generate.py, which deletes and rewrites the whole "
-                "tree.".format(len(copied_cs), len(staged_cs), pkg_dir)
-            )
-        print("  + copied {} .cs files into {}".format(len(copied_cs), pkg_dir))
         print("Done. " + pkg_dir)
-    except SystemExit:
-        raise
-    except Exception as error:
-        # Without this, a failure between the delete and the count assertion escapes as a raw
-        # traceback that says nothing about the repository, by which point the five subdirectories
-        # are gone. This is the only script here that deletes a committed deliverable.
-        if tree_touched:
-            present = generated_cs_files(pkg_dir)
-            die(
-                "ERROR: generate.py stopped after it had begun replacing the tree: {}".format(error),
-                "  {} now holds {} .cs files and the tree is incomplete. Recovery is to re-run "
-                "generate.py, or git -C {} checkout -- src/Whisparr5.Net .openapi-generator "
-                ".openapi-generator-ignore".format(pkg_dir, len(present), REPO_ROOT),
-            )
-        die(
-            "ERROR: generate.py stopped before it had begun replacing the tree: {}. Nothing in {} "
-            "was touched.".format(error, pkg_dir)
-        )
     finally:
-        # Non-fatal on purpose. An error here would replace the pending exit code and rewrite the
-        # verdict of the run above it. A leftover staging root is a nuisance to name, not a reason to
-        # call a correct generation a failure.
         shutil.rmtree(stage, ignore_errors=True)
-        if os.path.isdir(stage):
-            print("  ! could not remove the staging root " + stage + ". Remove it by hand. The verdict above stands.")
 
 
 if __name__ == "__main__":

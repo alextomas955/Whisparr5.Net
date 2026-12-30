@@ -18,9 +18,8 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
 
-from _common import die, resolve_repo_path, sha256_file, write_json_lf
+from _common import die, resolve_repo_path, write_json_lf
 
 IMAGE_REPOSITORY = "ghcr.io/whisparr/whisparr"
 CONTAINER_NAME = "whisparr5-capture"
@@ -29,8 +28,7 @@ CONTAINER_NAME = "whisparr5-capture"
 # served unauthenticated.
 API_KEY = "0123456789abcdef0123456789abcdef"
 BASE_URL = "http://localhost:6969"
-SPEC_PATH_ON_HOST = "/docs/v5/openapi.json"
-SPEC_URL = BASE_URL + SPEC_PATH_ON_HOST
+SPEC_URL = BASE_URL + "/docs/v5/openapi.json"
 STATUS_URL = BASE_URL + "/api/v5/system/status"
 
 
@@ -144,7 +142,7 @@ def main():
 
         # --- 3. Capture, byte-verbatim ---
         # The response body is written as bytes and never decoded, so the committed file is exactly
-        # what the server sent and its sha256 is the server's.
+        # what the server sent.
         spec_status, spec_bytes = http_get(SPEC_URL, timeout=30)
         if spec_status != 200:
             die("ERROR: REFUSED - {} answered HTTP {} on the capture read.".format(SPEC_URL, spec_status))
@@ -152,25 +150,14 @@ def main():
             os.makedirs(spec_dir, exist_ok=True)
         with open(spec_path, "wb") as handle:
             handle.write(spec_bytes)
-        sha = sha256_file(spec_path)
-        print("  + captured {} bytes, sha256 {}".format(len(spec_bytes), sha))
+        print("  + captured {} bytes".format(len(spec_bytes)))
 
         # --- 4. Provenance, from observed values only ---
-        # generatedSpecSha256 is deliberately absent: a new capture invalidates the patched spec,
-        # and preprocess_spec.py is what puts that field back.
-        spec = json.loads(spec_bytes.decode("utf-8"))
         provenance = {
-            "capturedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-            "capturedFrom": SPEC_URL,
             "image": image,
             "whisparrVersion": version,
             "whisparrBranch": branch,
-            "whisparrBuildTime": status.get("buildTime"),
             "whisparrPackageVersion": status.get("packageVersion"),
-            "specEndpoint": SPEC_PATH_ON_HOST,
-            "specSha256": sha,
-            "specBytes": len(spec_bytes),
-            "specOpenApiVersion": spec.get("openapi"),
         }
         # A null is not an observation. Without this a Whisparr that renames a status member writes
         # null into the committed manifest and the run still prints Done.

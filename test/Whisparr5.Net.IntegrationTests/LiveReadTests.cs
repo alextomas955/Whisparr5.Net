@@ -200,6 +200,37 @@ namespace Whisparr5.Net.IntegrationTests
         }
 
         /// <summary>
+        /// Whisparr accepts more than one value for a list in the query.
+        /// </summary>
+        /// <remarks>
+        /// It answers 400 to these numbers and to this enum pair when they arrive comma-separated
+        /// under one name. The pair is chosen for that: the server reads "queued,paused" as
+        /// Downloading and answers 200. Joined strings also answer 200, so the titles show only
+        /// that a comma and an ampersand are accepted.
+        /// </remarks>
+        [SkippableFact]
+        public async Task Two_values_in_a_list_query_parameter_are_accepted()
+        {
+            Skip.If(fixture.SkipReason is not null, fixture.SkipReason);
+
+            await using ServiceProvider provider = BuildProvider();
+
+            (await provider
+                .GetRequiredService<IHistoryApi>()
+                .GetHistoryAsync(
+                    page: 1,
+                    pageSize: 1,
+                    eventType: new List<int> { 3, 4 },
+                    movieTitle: new List<string> { "One, Two", "Three & Four" }))
+                .EnsureSuccess();
+
+            (await provider
+                .GetRequiredService<IQueueApi>()
+                .GetQueueAsync(status: new List<QueueStatus> { QueueStatus.Delay, QueueStatus.DownloadClientUnavailable }))
+                .EnsureSuccess();
+        }
+
+        /// <summary>
         /// Builds a provider pointed at the container this run started.
         /// </summary>
         /// <returns>A provider the caller owns and disposes.</returns>

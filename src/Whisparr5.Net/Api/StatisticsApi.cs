@@ -323,19 +323,22 @@ namespace Whisparr5.Net.Api
                     System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
 
                     if (rootFolderPaths.IsSet)
-                        parseQueryStringLocalVar["rootFolderPaths"] = ClientUtils.ParameterToString(rootFolderPaths.Value);
+                        foreach (var valueLocalVar in rootFolderPaths.Value)
+                            parseQueryStringLocalVar.Add("rootFolderPaths", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (rootFolderPathsNot.IsSet)
                         parseQueryStringLocalVar["rootFolderPathsNot"] = ClientUtils.ParameterToString(rootFolderPathsNot.Value);
 
                     if (tagIds.IsSet)
-                        parseQueryStringLocalVar["tagIds"] = ClientUtils.ParameterToString(tagIds.Value);
+                        foreach (var valueLocalVar in tagIds.Value)
+                            parseQueryStringLocalVar.Add("tagIds", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (tagIdsNot.IsSet)
                         parseQueryStringLocalVar["tagIdsNot"] = ClientUtils.ParameterToString(tagIdsNot.Value);
 
                     if (qualityProfileIds.IsSet)
-                        parseQueryStringLocalVar["qualityProfileIds"] = ClientUtils.ParameterToString(qualityProfileIds.Value);
+                        foreach (var valueLocalVar in qualityProfileIds.Value)
+                            parseQueryStringLocalVar.Add("qualityProfileIds", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (qualityProfileIdsNot.IsSet)
                         parseQueryStringLocalVar["qualityProfileIdsNot"] = ClientUtils.ParameterToString(qualityProfileIdsNot.Value);
@@ -344,7 +347,8 @@ namespace Whisparr5.Net.Api
                         parseQueryStringLocalVar["monitored"] = ClientUtils.ParameterToString(monitored.Value);
 
                     if (itemTypes.IsSet)
-                        parseQueryStringLocalVar["itemTypes"] = ClientUtils.ParameterToString(itemTypes.Value);
+                        foreach (var valueLocalVar in itemTypes.Value)
+                            parseQueryStringLocalVar.Add("itemTypes", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (itemTypesNot.IsSet)
                         parseQueryStringLocalVar["itemTypesNot"] = ClientUtils.ParameterToString(itemTypesNot.Value);

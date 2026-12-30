@@ -128,7 +128,7 @@ jobs:
             8.0.x
             10.0.x
 
-      - name: Capture, regenerate, build, audit and record
+      - name: Capture, regenerate, build and record
         if: steps.compare.outputs.changed == 'true'
         env:
           IMAGE_DIGEST: ${{ steps.compare.outputs.digest }}

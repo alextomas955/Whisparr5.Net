@@ -1,11 +1,5 @@
-"""Helpers shared by the four pipeline scripts.
+"""Helpers shared by the pipeline scripts."""
 
-Nothing here is clever. It exists because capture, preprocess and generate all need the same
-repository-relative path resolution and the same LF-terminated JSON writer, and three copies of a
-two-line function drift.
-"""
-
-import hashlib
 import json
 import os
 import sys
@@ -17,11 +11,6 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def resolve_repo_path(path):
     """Absolute path, resolved against the repository root when relative."""
     return os.path.normpath(path if os.path.isabs(path) else os.path.join(REPO_ROOT, path))
-
-
-def sha256_file(path):
-    with open(path, "rb") as handle:
-        return hashlib.sha256(handle.read()).hexdigest()
 
 
 def write_json_lf(path, obj):

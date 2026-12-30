@@ -348,7 +348,8 @@ namespace Whisparr5.Net.Api
                         parseQueryStringLocalVar["downloadId"] = ClientUtils.ParameterToString(downloadId.Value);
 
                     if (downloadIds.IsSet)
-                        parseQueryStringLocalVar["downloadIds"] = ClientUtils.ParameterToString(downloadIds.Value);
+                        foreach (var valueLocalVar in downloadIds.Value)
+                            parseQueryStringLocalVar.Add("downloadIds", ClientUtils.ParameterToString(valueLocalVar));
 
                     if (movieId.IsSet)
                         parseQueryStringLocalVar["movieId"] = ClientUtils.ParameterToString(movieId.Value);
