@@ -1,9 +1,8 @@
 # Whisparr5.Net
 
-C# SDK for Whisparr 5, generated from Whisparr's own OpenAPI spec. The repo lives at
-`i:\cove-dev\Whisparr5.Net\` alongside `Whisparr3.Net\`, `cove\` and `extensions\`.
-`Whisparr3.Net` is the template this repo was copied from, and the two pipelines are the same
-apart from the image, the endpoints and the identity check.
+C# SDK for Whisparr 5, generated from Whisparr's own OpenAPI spec.
+
+Instructions that hold on one machine only go in `CLAUDE.local.md`, which git ignores.
 
 ## Upstream
 
@@ -41,9 +40,7 @@ not. Nothing in the repository holds a static copy of the spec, so the capture b
 
 ## Writing style
 
-The environment instructions at `i:\cove-dev\.claude\CLAUDE.md` are authoritative and are not
-restated here. The two rules broken most often: plain dash, never an em dash, and one idea per
-sentence.
+Write plainly, with one idea per sentence. Use a plain dash, never an em dash.
 
 ## Generated vs hand-written
 
@@ -133,8 +130,6 @@ untracked path, so a run that emitted a new file would pass an unstaged comparis
 
 ## Build and packaging
 
-Traps that a reader copying the sibling `extensions\` repo would walk into.
-
 - A test or sample project needs three things in its csproj, and the first two were each found by
   a measured failure rather than by reading.
   - `<IsPackable>false</IsPackable>`. `PackageId` is set in `Directory.Build.props` and therefore
@@ -146,9 +141,8 @@ Traps that a reader copying the sibling `extensions\` repo would walk into.
     `TargetFrameworks`, and a project that also sets the singular one builds green while the test
     runner reports `No test is available`. That is a silent zero-test pass. Omit the element and
     let the project cross-target.
-- Do not adopt central package management. `extensions\` has a `Directory.Packages.props`; this
-  repo must not. The library csproj carries versioned `PackageReference` elements, and central
-  package management turns a versioned `PackageReference` into a hard `NU1008` error.
+- Do not adopt central package management. The library csproj carries versioned `PackageReference`
+  elements, and central package management turns each one into a hard `NU1008` error.
 
 ## Tests
 
@@ -168,29 +162,13 @@ load-bearing: it is what turns a broken `Compile` glob into a build error instea
 over a hand-written layer that was never compiled. Do not test through an intermediate abstraction
 and do not copy hand-written sources into a test project.
 
-## Planning
-
-Work on this repo plans in this repo's own `.planning\`.
-
 ## Secret hygiene
 
-No repo under `i:\cove-dev` currently has pre-commit secret scanning. The v1.2 gitleaks hook was
-displaced by lefthook and `core.hooksPath` is unset in every scope, so nothing scans a commit here.
-
-This repo relies on `.gitignore` plus discipline. The tracked `.gitignore` covers `.planning/`,
-`.serena/`, `.claude/settings.local.json`, `*.nupkg`, `*.snupkg`, `*.env`, `.env*`,
-`**/config.local.*` and `**/*.secret.*`.
-
-Restoring scanning across the environment is tracked as `SEC-F1`. Until that lands, do not assume
-a commit is checked. Read what you are staging.
+Nothing scans a commit for secrets here. This repo relies on `.gitignore` and on reading what you
+stage. The tracked `.gitignore` covers `.planning/`, `.serena/`, `.claude/settings.local.json`,
+`CLAUDE.local.md`, `*.nupkg`, `*.snupkg`, `*.env`, `.env*`, `**/config.local.*` and `**/*.secret.*`.
 
 ## Commits
 
 - Conventional Commits.
-- Author is `alextomas955 <295956354+alextomas955@users.noreply.github.com>`, wired through the
-  `includeIf "gitdir:I:/cove-dev/"` include in `~/.gitconfig`. Verify it resolved with
-  `git log -1 --format='%an <%ae>'` rather than assuming.
 - No agent co-author trailer, no agent name, no planning content.
-- Push over `origin`, which uses an SSH host alias. HTTPS authenticates as the wrong account on this
-  machine. SourceLink does not recognise the alias, so a package built here carries no source links.
-  Released packages are built on GitHub and carry them.

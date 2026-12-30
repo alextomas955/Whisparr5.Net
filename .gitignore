@@ -487,6 +487,7 @@ $RECYCLE.BIN/
 .planning/
 .serena/
 .claude/settings.local.json
+CLAUDE.local.md
 .claude/worktrees/
 *.nupkg
 *.snupkg
