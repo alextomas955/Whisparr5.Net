@@ -66,31 +66,37 @@ namespace Whisparr5.Net.Api
         Task<IDeleteMovieByIdApiResponse?> DeleteMovieByIdOrDefaultAsync(int id, Option<bool> deleteFiles = default, Option<bool> addImportExclusion = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345
+        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;&lt;uuid&gt; OR /movie?foreignId&#x3D; OR /movie?stashId&#x3D; OR /movie?cursor&#x3D;&amp;limit&#x3D;
         /// </summary>
         /// <remarks>
-        /// Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.
+        /// Exact-id lookups return a 0-or-1 element array and hit indexed MovieMetadata columns. Keyset paging walks the library in stable ascending Movies.Id order with a bounded read per page; when more rows exist, the next cursor is returned in the X-Next-Cursor response header. A lookup parameter or a paging parameter (cursor/limit) is required, and the two modes cannot be combined.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="tmdbId"> (optional)</param>
-        /// <param name="tpdbId"> (optional)</param>
-        /// <param name="stashId"> (optional)</param>
+        /// <param name="tmdbId">Exact TMDB identifier. (optional)</param>
+        /// <param name="tpdbId">Exact TPDB identifier (bare UUID or tpdbid:-prefixed). (optional)</param>
+        /// <param name="foreignId">Exact ForeignId of the movie. (optional)</param>
+        /// <param name="stashId">Exact StashDB identifier (bare UUID or stashid:-prefixed). (optional)</param>
+        /// <param name="cursor">Opaque keyset cursor from the X-Next-Cursor response header. Omit for the first page. (optional)</param>
+        /// <param name="limit">Page size for keyset paging (default 500, clamped to 1..1000). (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMovieApiResponse"/>&gt;</returns>
-        Task<IGetMovieApiResponse> GetMovieAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetMovieApiResponse> GetMovieAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> foreignId = default, Option<string> stashId = default, Option<string> cursor = default, Option<int> limit = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345
+        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;&lt;uuid&gt; OR /movie?foreignId&#x3D; OR /movie?stashId&#x3D; OR /movie?cursor&#x3D;&amp;limit&#x3D;
         /// </summary>
         /// <remarks>
-        /// Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.
+        /// Exact-id lookups return a 0-or-1 element array and hit indexed MovieMetadata columns. Keyset paging walks the library in stable ascending Movies.Id order with a bounded read per page; when more rows exist, the next cursor is returned in the X-Next-Cursor response header. A lookup parameter or a paging parameter (cursor/limit) is required, and the two modes cannot be combined.
         /// </remarks>
-        /// <param name="tmdbId"> (optional)</param>
-        /// <param name="tpdbId"> (optional)</param>
-        /// <param name="stashId"> (optional)</param>
+        /// <param name="tmdbId">Exact TMDB identifier. (optional)</param>
+        /// <param name="tpdbId">Exact TPDB identifier (bare UUID or tpdbid:-prefixed). (optional)</param>
+        /// <param name="foreignId">Exact ForeignId of the movie. (optional)</param>
+        /// <param name="stashId">Exact StashDB identifier (bare UUID or stashid:-prefixed). (optional)</param>
+        /// <param name="cursor">Opaque keyset cursor from the X-Next-Cursor response header. Omit for the first page. (optional)</param>
+        /// <param name="limit">Page size for keyset paging (default 500, clamped to 1..1000). (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMovieApiResponse"/>?&gt;</returns>
-        Task<IGetMovieApiResponse?> GetMovieOrDefaultAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetMovieApiResponse?> GetMovieOrDefaultAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> foreignId = default, Option<string> stashId = default, Option<string> cursor = default, Option<int> limit = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// GET /movie/{id}
@@ -1145,21 +1151,29 @@ namespace Whisparr5.Net.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetMovie(ref Option<int> tmdbId, ref Option<string> tpdbId, ref Option<string> stashId);
+        partial void FormatGetMovie(ref Option<int> tmdbId, ref Option<string> tpdbId, ref Option<string> foreignId, ref Option<string> stashId, ref Option<string> cursor, ref Option<int> limit);
 
         /// <summary>
         /// Validates the request parameters
         /// </summary>
         /// <param name="tpdbId"></param>
+        /// <param name="foreignId"></param>
         /// <param name="stashId"></param>
+        /// <param name="cursor"></param>
         /// <returns></returns>
-        private void ValidateGetMovie(Option<string> tpdbId, Option<string> stashId)
+        private void ValidateGetMovie(Option<string> tpdbId, Option<string> foreignId, Option<string> stashId, Option<string> cursor)
         {
             if (tpdbId.IsSet && tpdbId.Value == null)
                 throw new ArgumentNullException(nameof(tpdbId));
 
+            if (foreignId.IsSet && foreignId.Value == null)
+                throw new ArgumentNullException(nameof(foreignId));
+
             if (stashId.IsSet && stashId.Value == null)
                 throw new ArgumentNullException(nameof(stashId));
+
+            if (cursor.IsSet && cursor.Value == null)
+                throw new ArgumentNullException(nameof(cursor));
         }
 
         /// <summary>
@@ -1168,11 +1182,14 @@ namespace Whisparr5.Net.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="tmdbId"></param>
         /// <param name="tpdbId"></param>
+        /// <param name="foreignId"></param>
         /// <param name="stashId"></param>
-        private void AfterGetMovieDefaultImplementation(IGetMovieApiResponse apiResponseLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId)
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        private void AfterGetMovieDefaultImplementation(IGetMovieApiResponse apiResponseLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> foreignId, Option<string> stashId, Option<string> cursor, Option<int> limit)
         {
             bool suppressDefaultLog = false;
-            AfterGetMovie(ref suppressDefaultLog, apiResponseLocalVar, tmdbId, tpdbId, stashId);
+            AfterGetMovie(ref suppressDefaultLog, apiResponseLocalVar, tmdbId, tpdbId, foreignId, stashId, cursor, limit);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -1184,8 +1201,11 @@ namespace Whisparr5.Net.Api
         /// <param name="apiResponseLocalVar"></param>
         /// <param name="tmdbId"></param>
         /// <param name="tpdbId"></param>
+        /// <param name="foreignId"></param>
         /// <param name="stashId"></param>
-        partial void AfterGetMovie(ref bool suppressDefaultLog, IGetMovieApiResponse apiResponseLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId);
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        partial void AfterGetMovie(ref bool suppressDefaultLog, IGetMovieApiResponse apiResponseLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> foreignId, Option<string> stashId, Option<string> cursor, Option<int> limit);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -1195,11 +1215,14 @@ namespace Whisparr5.Net.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="tmdbId"></param>
         /// <param name="tpdbId"></param>
+        /// <param name="foreignId"></param>
         /// <param name="stashId"></param>
-        private void OnErrorGetMovieDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId)
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        private void OnErrorGetMovieDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> foreignId, Option<string> stashId, Option<string> cursor, Option<int> limit)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetMovie(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, tmdbId, tpdbId, stashId);
+            OnErrorGetMovie(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, tmdbId, tpdbId, foreignId, stashId, cursor, limit);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -1213,22 +1236,28 @@ namespace Whisparr5.Net.Api
         /// <param name="pathLocalVar"></param>
         /// <param name="tmdbId"></param>
         /// <param name="tpdbId"></param>
+        /// <param name="foreignId"></param>
         /// <param name="stashId"></param>
-        partial void OnErrorGetMovie(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> stashId);
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        partial void OnErrorGetMovie(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<int> tmdbId, Option<string> tpdbId, Option<string> foreignId, Option<string> stashId, Option<string> cursor, Option<int> limit);
 
         /// <summary>
-        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345 Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.
+        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;&lt;uuid&gt; OR /movie?foreignId&#x3D; OR /movie?stashId&#x3D; OR /movie?cursor&#x3D;&amp;limit&#x3D; Exact-id lookups return a 0-or-1 element array and hit indexed MovieMetadata columns. Keyset paging walks the library in stable ascending Movies.Id order with a bounded read per page; when more rows exist, the next cursor is returned in the X-Next-Cursor response header. A lookup parameter or a paging parameter (cursor/limit) is required, and the two modes cannot be combined.
         /// </summary>
-        /// <param name="tmdbId"> (optional)</param>
-        /// <param name="tpdbId"> (optional)</param>
-        /// <param name="stashId"> (optional)</param>
+        /// <param name="tmdbId">Exact TMDB identifier. (optional)</param>
+        /// <param name="tpdbId">Exact TPDB identifier (bare UUID or tpdbid:-prefixed). (optional)</param>
+        /// <param name="foreignId">Exact ForeignId of the movie. (optional)</param>
+        /// <param name="stashId">Exact StashDB identifier (bare UUID or stashid:-prefixed). (optional)</param>
+        /// <param name="cursor">Opaque keyset cursor from the X-Next-Cursor response header. Omit for the first page. (optional)</param>
+        /// <param name="limit">Page size for keyset paging (default 500, clamped to 1..1000). (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMovieApiResponse"/>&gt;</returns>
-        public async Task<IGetMovieApiResponse?> GetMovieOrDefaultAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetMovieApiResponse?> GetMovieOrDefaultAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> foreignId = default, Option<string> stashId = default, Option<string> cursor = default, Option<int> limit = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetMovieAsync(tmdbId, tpdbId, stashId, cancellationToken).ConfigureAwait(false);
+                return await GetMovieAsync(tmdbId, tpdbId, foreignId, stashId, cursor, limit, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -1237,23 +1266,26 @@ namespace Whisparr5.Net.Api
         }
 
         /// <summary>
-        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;tpdb-12345 OR /movie?stashId&#x3D;stash-12345 Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.
+        /// GET /movie?tmdbId&#x3D;12345 OR /movie?tpdbId&#x3D;&lt;uuid&gt; OR /movie?foreignId&#x3D; OR /movie?stashId&#x3D; OR /movie?cursor&#x3D;&amp;limit&#x3D; Exact-id lookups return a 0-or-1 element array and hit indexed MovieMetadata columns. Keyset paging walks the library in stable ascending Movies.Id order with a bounded read per page; when more rows exist, the next cursor is returned in the X-Next-Cursor response header. A lookup parameter or a paging parameter (cursor/limit) is required, and the two modes cannot be combined.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="tmdbId"> (optional)</param>
-        /// <param name="tpdbId"> (optional)</param>
-        /// <param name="stashId"> (optional)</param>
+        /// <param name="tmdbId">Exact TMDB identifier. (optional)</param>
+        /// <param name="tpdbId">Exact TPDB identifier (bare UUID or tpdbid:-prefixed). (optional)</param>
+        /// <param name="foreignId">Exact ForeignId of the movie. (optional)</param>
+        /// <param name="stashId">Exact StashDB identifier (bare UUID or stashid:-prefixed). (optional)</param>
+        /// <param name="cursor">Opaque keyset cursor from the X-Next-Cursor response header. Omit for the first page. (optional)</param>
+        /// <param name="limit">Page size for keyset paging (default 500, clamped to 1..1000). (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetMovieApiResponse"/>&gt;</returns>
-        public async Task<IGetMovieApiResponse> GetMovieAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> stashId = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetMovieApiResponse> GetMovieAsync(Option<int> tmdbId = default, Option<string> tpdbId = default, Option<string> foreignId = default, Option<string> stashId = default, Option<string> cursor = default, Option<int> limit = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateGetMovie(tpdbId, stashId);
+                ValidateGetMovie(tpdbId, foreignId, stashId, cursor);
 
-                FormatGetMovie(ref tmdbId, ref tpdbId, ref stashId);
+                FormatGetMovie(ref tmdbId, ref tpdbId, ref foreignId, ref stashId, ref cursor, ref limit);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -1272,8 +1304,17 @@ namespace Whisparr5.Net.Api
                     if (tpdbId.IsSet)
                         parseQueryStringLocalVar["tpdbId"] = ClientUtils.ParameterToString(tpdbId.Value);
 
+                    if (foreignId.IsSet)
+                        parseQueryStringLocalVar["foreignId"] = ClientUtils.ParameterToString(foreignId.Value);
+
                     if (stashId.IsSet)
                         parseQueryStringLocalVar["stashId"] = ClientUtils.ParameterToString(stashId.Value);
+
+                    if (cursor.IsSet)
+                        parseQueryStringLocalVar["cursor"] = ClientUtils.ParameterToString(cursor.Value);
+
+                    if (limit.IsSet)
+                        parseQueryStringLocalVar["limit"] = ClientUtils.ParameterToString(limit.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -1312,7 +1353,7 @@ namespace Whisparr5.Net.Api
                             }
                         }
 
-                        AfterGetMovieDefaultImplementation(apiResponseLocalVar, tmdbId, tpdbId, stashId);
+                        AfterGetMovieDefaultImplementation(apiResponseLocalVar, tmdbId, tpdbId, foreignId, stashId, cursor, limit);
 
                         Events.ExecuteOnGetMovie(apiResponseLocalVar);
 
@@ -1326,7 +1367,7 @@ namespace Whisparr5.Net.Api
             }
             catch(Exception e)
             {
-                OnErrorGetMovieDefaultImplementation(e, "/api/v5/movie", uriBuilderLocalVar.Path, tmdbId, tpdbId, stashId);
+                OnErrorGetMovieDefaultImplementation(e, "/api/v5/movie", uriBuilderLocalVar.Path, tmdbId, tpdbId, foreignId, stashId, cursor, limit);
                 Events.ExecuteOnErrorGetMovie(e);
                 throw;
             }

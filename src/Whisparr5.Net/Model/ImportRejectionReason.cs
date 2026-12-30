@@ -158,7 +158,17 @@ namespace Whisparr5.Net.Model
         /// <summary>
         /// Enum FingerprintConflict for value: fingerprintConflict
         /// </summary>
-        FingerprintConflict
+        FingerprintConflict,
+
+        /// <summary>
+        /// Enum RuntimeMismatch for value: runtimeMismatch
+        /// </summary>
+        RuntimeMismatch,
+
+        /// <summary>
+        /// Enum CorruptFile for value: corruptFile
+        /// </summary>
+        CorruptFile
     }
 
     /// <summary>
@@ -251,6 +261,12 @@ namespace Whisparr5.Net.Model
             if (value.Equals("fingerprintConflict"))
                 return ImportRejectionReason.FingerprintConflict;
 
+            if (value.Equals("runtimeMismatch"))
+                return ImportRejectionReason.RuntimeMismatch;
+
+            if (value.Equals("corruptFile"))
+                return ImportRejectionReason.CorruptFile;
+
             throw new NotImplementedException($"Could not convert value to type ImportRejectionReason: '{value}'");
         }
 
@@ -338,6 +354,12 @@ namespace Whisparr5.Net.Model
 
             if (value.Equals("fingerprintConflict"))
                 return ImportRejectionReason.FingerprintConflict;
+
+            if (value.Equals("runtimeMismatch"))
+                return ImportRejectionReason.RuntimeMismatch;
+
+            if (value.Equals("corruptFile"))
+                return ImportRejectionReason.CorruptFile;
 
             return null;
         }
@@ -427,6 +449,12 @@ namespace Whisparr5.Net.Model
 
             if (value == ImportRejectionReason.FingerprintConflict)
                 return "fingerprintConflict";
+
+            if (value == ImportRejectionReason.RuntimeMismatch)
+                return "runtimeMismatch";
+
+            if (value == ImportRejectionReason.CorruptFile)
+                return "corruptFile";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }

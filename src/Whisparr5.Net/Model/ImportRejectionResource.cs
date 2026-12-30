@@ -36,12 +36,16 @@ namespace Whisparr5.Net.Model
         /// <param name="reason">reason</param>
         /// <param name="reasonType">reasonType</param>
         /// <param name="type">type</param>
+        /// <param name="expectedRuntime">expectedRuntime</param>
+        /// <param name="foundRuntime">foundRuntime</param>
         [JsonConstructor]
-        public ImportRejectionResource(Option<string?> reason = default, Option<ImportRejectionReason?> reasonType = default, Option<RejectionType?> type = default)
+        public ImportRejectionResource(Option<string?> reason = default, Option<ImportRejectionReason?> reasonType = default, Option<RejectionType?> type = default, Option<double?> expectedRuntime = default, Option<double?> foundRuntime = default)
         {
             ReasonOption = reason;
             ReasonTypeOption = reasonType;
             TypeOption = type;
+            ExpectedRuntimeOption = expectedRuntime;
+            FoundRuntimeOption = foundRuntime;
             OnCreated();
         }
 
@@ -87,6 +91,32 @@ namespace Whisparr5.Net.Model
         public string? Reason { get { return this.ReasonOption.Value; } set { this.ReasonOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of ExpectedRuntime
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<double?> ExpectedRuntimeOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets ExpectedRuntime
+        /// </summary>
+        [JsonPropertyName("expectedRuntime")]
+        public double? ExpectedRuntime { get { return this.ExpectedRuntimeOption.Value; } set { this.ExpectedRuntimeOption = new(value); } }
+
+        /// <summary>
+        /// Used to track the state of FoundRuntime
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<double?> FoundRuntimeOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets FoundRuntime
+        /// </summary>
+        [JsonPropertyName("foundRuntime")]
+        public double? FoundRuntime { get { return this.FoundRuntimeOption.Value; } set { this.FoundRuntimeOption = new(value); } }
+
+        /// <summary>
         /// Returns the string presentation of the object
         /// </summary>
         /// <returns>String presentation of the object</returns>
@@ -97,6 +127,8 @@ namespace Whisparr5.Net.Model
             sb.Append("  Reason: ").Append(Reason).Append("\n");
             sb.Append("  ReasonType: ").Append(ReasonType).Append("\n");
             sb.Append("  Type: ").Append(Type).Append("\n");
+            sb.Append("  ExpectedRuntime: ").Append(ExpectedRuntime).Append("\n");
+            sb.Append("  FoundRuntime: ").Append(FoundRuntime).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -147,6 +179,8 @@ namespace Whisparr5.Net.Model
             Option<string?> reason = default;
             Option<ImportRejectionReason?> reasonType = default;
             Option<RejectionType?> type = default;
+            Option<double?> expectedRuntime = default;
+            Option<double?> foundRuntime = default;
 
             while (utf8JsonReader.Read())
             {
@@ -172,6 +206,12 @@ namespace Whisparr5.Net.Model
                         case "type":
                             type = new Option<RejectionType?>(JsonSerializer.Deserialize<RejectionType?>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
+                        case "expectedRuntime":
+                            expectedRuntime = new Option<double?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (double?)null : utf8JsonReader.GetDouble());
+                            break;
+                        case "foundRuntime":
+                            foundRuntime = new Option<double?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (double?)null : utf8JsonReader.GetDouble());
+                            break;
                         default:
                             break;
                     }
@@ -184,7 +224,7 @@ namespace Whisparr5.Net.Model
             if (type.IsSet && type.Value == null)
                 throw new ArgumentNullException(nameof(type), "Property is not nullable for class ImportRejectionResource.");
 
-            return new ImportRejectionResource(reason, reasonType, type);
+            return new ImportRejectionResource(reason, reasonType, type, expectedRuntime, foundRuntime);
         }
 
         /// <summary>
@@ -227,6 +267,17 @@ namespace Whisparr5.Net.Model
                 var typeRawValue = RejectionTypeValueConverter.ToJsonValue(importRejectionResource.Type!.Value);
                 writer.WriteString("type", typeRawValue);
             }
+            if (importRejectionResource.ExpectedRuntimeOption.IsSet)
+                if (importRejectionResource.ExpectedRuntimeOption.Value != null)
+                    writer.WriteNumber("expectedRuntime", importRejectionResource.ExpectedRuntimeOption.Value!.Value);
+                else
+                    writer.WriteNull("expectedRuntime");
+
+            if (importRejectionResource.FoundRuntimeOption.IsSet)
+                if (importRejectionResource.FoundRuntimeOption.Value != null)
+                    writer.WriteNumber("foundRuntime", importRejectionResource.FoundRuntimeOption.Value!.Value);
+                else
+                    writer.WriteNull("foundRuntime");
         }
     }
 }

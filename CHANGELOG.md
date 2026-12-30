@@ -5,6 +5,14 @@ numbers refer to is at the bottom of this file and does not move.
 
 ## 0.4.0
 
+Regenerated against Whisparr 5.0.0.582 (`v5.0.0-develop.582`).
+Names are the ones the specification uses.
+
+Breaking:
+
+- `IMovieApi.GetMovieAsync` takes `foreignId` before `stashId`. Both are strings, so a call that
+  passes `stashId` by position still compiles and sends the value as `foreignId`. Pass it by name.
+
 Fixed:
 
 - A list with two or more values in the query now works. The client joined the values with commas
@@ -14,6 +22,24 @@ Fixed:
   `wanted/missing`.
 - An empty list is now left out of the query. It was sent as a name with no value, which Whisparr
   refuses for a list of numbers or enum values.
+
+Changed:
+
+- `GET /api/v5/movie`: parameter `tmdbId`.
+- `GET /api/v5/movie`: parameter `tpdbId`.
+- `GET /api/v5/movie`: parameter `stashId`.
+- `GET /api/v5/movie`: `description` is now "Exact-id lookups return a 0-or-1 element array and hit indexed MovieMetadata columns.\nKeyset paging walks the library in stable ascending Movies.Id order with a bounded read per page;\nwhen more rows exist, the next cursor is returned in the X-Next-Cursor response header.\nA lookup parameter or a paging parameter (cursor/limit) is required, and the two modes cannot be combined.".
+- `GET /api/v5/movie`: `summary`.
+
+Added:
+
+- `GET /api/v5/movie`: parameter `foreignId`.
+- `GET /api/v5/movie`: parameter `cursor`.
+- `GET /api/v5/movie`: parameter `limit`.
+- `ImportRejectionReason`: value `runtimeMismatch`.
+- `ImportRejectionReason`: value `corruptFile`.
+- `ImportRejectionResource`: property `expectedRuntime`.
+- `ImportRejectionResource`: property `foundRuntime`.
 
 ## 0.3.0
 

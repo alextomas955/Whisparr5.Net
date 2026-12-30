@@ -6112,14 +6112,14 @@
         "tags": [
           "Movie"
         ],
-        "summary": "GET /movie?tmdbId=12345 OR /movie?tpdbId=tpdb-12345 OR /movie?stashId=stash-12345",
-        "description": "Look up movies by TMDB ID, TPDB ID, or Stash ID. A lookup parameter is required.",
+        "summary": "GET /movie?tmdbId=12345 OR /movie?tpdbId=<uuid> OR /movie?foreignId= OR /movie?stashId= OR /movie?cursor=&limit=",
+        "description": "Exact-id lookups return a 0-or-1 element array and hit indexed MovieMetadata columns.\nKeyset paging walks the library in stable ascending Movies.Id order with a bounded read per page;\nwhen more rows exist, the next cursor is returned in the X-Next-Cursor response header.\nA lookup parameter or a paging parameter (cursor/limit) is required, and the two modes cannot be combined.",
         "operationId": "getMovie",
         "parameters": [
           {
             "name": "tmdbId",
             "in": "query",
-            "description": "",
+            "description": "Exact TMDB identifier.",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -6128,7 +6128,15 @@
           {
             "name": "tpdbId",
             "in": "query",
-            "description": "",
+            "description": "Exact TPDB identifier (bare UUID or tpdbid:-prefixed).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "foreignId",
+            "in": "query",
+            "description": "Exact ForeignId of the movie.",
             "schema": {
               "type": "string"
             }
@@ -6136,9 +6144,26 @@
           {
             "name": "stashId",
             "in": "query",
-            "description": "",
+            "description": "Exact StashDB identifier (bare UUID or stashid:-prefixed).",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Opaque keyset cursor from the X-Next-Cursor response header. Omit for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size for keyset paging (default 500, clamped to 1..1000).",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
@@ -14164,7 +14189,9 @@
           "notRevisionUpgrade",
           "notCustomFormatUpgrade",
           "notCustomFormatUpgradeAfterRename",
-          "fingerprintConflict"
+          "fingerprintConflict",
+          "runtimeMismatch",
+          "corruptFile"
         ],
         "type": "string"
       },
@@ -14180,6 +14207,16 @@
           },
           "type": {
             "$ref": "#/components/schemas/RejectionType"
+          },
+          "expectedRuntime": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "foundRuntime": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           }
         },
         "additionalProperties": false
