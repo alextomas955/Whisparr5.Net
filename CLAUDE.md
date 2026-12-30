@@ -191,6 +191,6 @@ a commit is checked. Read what you are staging.
   `includeIf "gitdir:I:/cove-dev/"` include in `~/.gitconfig`. Verify it resolved with
   `git log -1 --format='%an <%ae>'` rather than assuming.
 - No agent co-author trailer, no agent name, no planning content.
-- Push over `origin`, the `git@github.com-alex` SSH alias. HTTPS authenticates as the wrong
-  account on this machine. SourceLink reads `origin` and `Directory.Build.props` registers the
-  alias as a GitHub host, so a clone needs no extra remote.
+- Push over `origin`, which uses an SSH host alias. HTTPS authenticates as the wrong account on this
+  machine. SourceLink does not recognise the alias, so a package built here carries no source links.
+  Released packages are built on GitHub and carry them.

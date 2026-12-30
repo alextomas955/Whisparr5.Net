@@ -22,14 +22,8 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
-  <!-- origin here is the git@github.com-alex SSH alias. SourceLink does not recognise that host, and
-       without this line it ships a .snupkg with no source map and no warning. -->
-  <ItemGroup>
-    <SourceLinkGitHubHost Include="github.com-alex" ContentUrl="https://raw.githubusercontent.com" />
-  </ItemGroup>
-
   <!-- NuGet package metadata. RepositoryUrl and RepositoryType are set here because SourceLink would
-       derive the url from origin and write a github.com-alex host that does not resolve.
+       otherwise derive the url from origin, which differs between clones.
        scripts/assert_package.py checks the result. -->
   <PropertyGroup>
     <PackageId>Whisparr5.Net</PackageId>
