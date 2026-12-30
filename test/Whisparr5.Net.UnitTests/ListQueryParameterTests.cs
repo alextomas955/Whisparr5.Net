@@ -13,8 +13,8 @@ using Whisparr5.Net.Model;
 namespace Whisparr5.Net.UnitTests
 {
     /// <summary>
-    /// Whisparr binds a list in the query only from a repeated parameter name. It answers 400 to a
-    /// comma-separated value.
+    /// Whisparr binds a list in the query only from a repeated parameter name. It refuses joined
+    /// numbers and reads joined strings as one value.
     /// </summary>
     public sealed class ListQueryParameterTests
     {
@@ -69,7 +69,7 @@ namespace Whisparr5.Net.UnitTests
         }
 
         /// <summary>
-        /// Every generated operation that takes a list in the query, so an operation a later
+        /// Every generated operation that takes an optional list in the query, so an operation a later
         /// specification adds is covered without a new test.
         /// </summary>
         public static TheoryData<string, string> OperationsWithAListInTheQuery()

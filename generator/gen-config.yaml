@@ -29,8 +29,8 @@ globalProperties:
 # Files this repository owns by hand or does not want. The .openapi-generator-ignore at the
 # repository root is written from this list and is never read back, so edit the list and not the file.
 #
-# "**/*.csproj": the generated one hardcodes a RepositoryUrl that breaks SourceLink, and placeholder
-# package metadata that Directory.Build.props exists to replace.
+# "**/*.csproj": the generated one carries placeholder package metadata, which would override what
+# Directory.Build.props sets.
 #
 # IHttpClientBuilderExtensions.cs: the only generated file that uses Polly. Keeping it makes Polly 7 a
 # dependency of the package for three one-line wrappers. Whisparr5Options.ConfigureHttpClient gives a

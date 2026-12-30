@@ -73,8 +73,8 @@ def repeat_list_parameters(template):
 
     The generichost template joins every list with commas, whatever the spec declares
     (openapi-generator issue 17991). Whisparr declares its lists with the OpenAPI default, form with
-    explode, and answers 400 to the joined form. isCollectionFormatMulti is the generator's own flag
-    for a parameter declared that way.
+    explode. It refuses joined numbers and reads joined strings as one value.
+    isCollectionFormatMulti is the generator's own flag for a parameter declared that way.
     """
     # The required and the optional parameters are written by separate lines of the template.
     for value in ("{{paramName}}", "{{paramName}}.Value"):

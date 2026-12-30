@@ -16,10 +16,13 @@ Breaking:
 Fixed:
 
 - A list with two or more values in the query now works. The client joined the values with commas
-  under one name, and Whisparr answered 400. It now repeats the name for each value, as in
-  `eventType=3&eventType=4`. This covers every list parameter on `blocklist`, `history`,
-  `manualimport`, `moviefile`, `queue`, `rename`, `statistics`, `wanted/cutoff` and
-  `wanted/missing`.
+  under one name. It now repeats the name for each value, as in `eventType=3&eventType=4`. This
+  covers every list parameter on `blocklist`, `history`, `manualimport`, `moviefile`, `queue`,
+  `rename`, `statistics`, `wanted/cutoff` and `wanted/missing`.
+- Some of those calls returned wrong results instead of an error. Whisparr refused joined numbers
+  with 400. It read a joined list of strings, such as `movieTitle`, as one value, and read some
+  joined enum values as a different one: `queued,paused` was taken as `downloading`. If you passed
+  two or more values to one of these before 0.4.0, do not rely on what came back.
 - An empty list is now left out of the query. It was sent as a name with no value, which Whisparr
   refuses for a list of numbers or enum values.
 
@@ -142,11 +145,8 @@ When it happens:
 
 - The rename moves the minor version component while the major version is 0, and will move the
   major component once the major version reaches 1.
-- The changelog entry names the rule that produced the renames and gives worked examples. It does
-  not reproduce the full list, because the list is derivable: method names are the specification's
-  operation identifiers, and both the old and the new `spec/openapi.raw.json` are committed, so a
-  diff between the two tags is the complete mapping. A refresh is never summarised as a
-  version bump alone.
+- The changelog entry lists every rename, with the old and the new name. A refresh is never
+  summarised as a version bump alone.
 
 ### How you find out
 
