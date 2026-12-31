@@ -3,6 +3,16 @@
 Every release of Whisparr5.Net is recorded here, newest first. The stability policy the version
 numbers refer to is at the bottom of this file and does not move.
 
+## 0.5.0
+
+Regenerated against Whisparr 5.0.0.609 (`v5.0.0-develop.609`).
+Names are the ones the specification uses.
+
+Added:
+
+- `ImportExclusionReason`: value `networkExclusion`.
+- `ImportExclusionType`: value `network`.
+
 ## 0.4.0
 
 Regenerated against Whisparr 5.0.0.582 (`v5.0.0-develop.582`).

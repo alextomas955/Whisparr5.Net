@@ -13684,7 +13684,8 @@
           "studioAfterDate",
           "tagExclusion",
           "collectionExclusion",
-          "performerAfterDate"
+          "performerAfterDate",
+          "networkExclusion"
         ],
         "type": "string"
       },
@@ -13696,7 +13697,8 @@
           "performer",
           "tag",
           "collection",
-          "jav"
+          "jav",
+          "network"
         ],
         "type": "string"
       },

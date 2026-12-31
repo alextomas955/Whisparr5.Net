@@ -63,7 +63,12 @@ namespace Whisparr5.Net.Model
         /// <summary>
         /// Enum Jav for value: jav
         /// </summary>
-        Jav = 7
+        Jav = 7,
+
+        /// <summary>
+        /// Enum Network for value: network
+        /// </summary>
+        Network = 8
     }
 
     /// <summary>
@@ -99,6 +104,9 @@ namespace Whisparr5.Net.Model
             if (value.Equals("jav"))
                 return ImportExclusionType.Jav;
 
+            if (value.Equals("network"))
+                return ImportExclusionType.Network;
+
             throw new NotImplementedException($"Could not convert value to type ImportExclusionType: '{value}'");
         }
 
@@ -129,6 +137,9 @@ namespace Whisparr5.Net.Model
 
             if (value.Equals("jav"))
                 return ImportExclusionType.Jav;
+
+            if (value.Equals("network"))
+                return ImportExclusionType.Network;
 
             return null;
         }
@@ -161,6 +172,9 @@ namespace Whisparr5.Net.Model
 
             if (value == ImportExclusionType.Jav)
                 return "jav";
+
+            if (value == ImportExclusionType.Network)
+                return "network";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }
