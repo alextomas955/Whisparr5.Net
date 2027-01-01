@@ -1,6 +1,6 @@
 {
-  "image": "ghcr.io/whisparr/whisparr@sha256:31b21f8c153362b9c619a440c89496b5815908e1a4d531be3e16bb99bf88fd50",
-  "whisparrVersion": "5.0.0.582",
+  "image": "ghcr.io/whisparr/whisparr@sha256:0b4457e733323a71b2f10cf0ec11bd92dba2b79e32752028262710e6d2bd201f",
+  "whisparrVersion": "5.0.0.609",
   "whisparrBranch": "develop",
-  "whisparrPackageVersion": "5.0.0-develop.582"
+  "whisparrPackageVersion": "5.0.0-develop.609"
 }

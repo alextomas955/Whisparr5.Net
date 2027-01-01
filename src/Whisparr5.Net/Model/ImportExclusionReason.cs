@@ -68,7 +68,12 @@ namespace Whisparr5.Net.Model
         /// <summary>
         /// Enum PerformerAfterDate for value: performerAfterDate
         /// </summary>
-        PerformerAfterDate = 8
+        PerformerAfterDate = 8,
+
+        /// <summary>
+        /// Enum NetworkExclusion for value: networkExclusion
+        /// </summary>
+        NetworkExclusion = 9
     }
 
     /// <summary>
@@ -107,6 +112,9 @@ namespace Whisparr5.Net.Model
             if (value.Equals("performerAfterDate"))
                 return ImportExclusionReason.PerformerAfterDate;
 
+            if (value.Equals("networkExclusion"))
+                return ImportExclusionReason.NetworkExclusion;
+
             throw new NotImplementedException($"Could not convert value to type ImportExclusionReason: '{value}'");
         }
 
@@ -140,6 +148,9 @@ namespace Whisparr5.Net.Model
 
             if (value.Equals("performerAfterDate"))
                 return ImportExclusionReason.PerformerAfterDate;
+
+            if (value.Equals("networkExclusion"))
+                return ImportExclusionReason.NetworkExclusion;
 
             return null;
         }
@@ -175,6 +186,9 @@ namespace Whisparr5.Net.Model
 
             if (value == ImportExclusionReason.PerformerAfterDate)
                 return "performerAfterDate";
+
+            if (value == ImportExclusionReason.NetworkExclusion)
+                return "networkExclusion";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }
